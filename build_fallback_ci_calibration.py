@@ -16,7 +16,7 @@ import pandas as pd
 
 from forecast_2526_comparison import (
     load_data, get_training_df, build_hierarchy_models,
-    build_pwyw_lift, predict_model_a, cap_at_capacity,
+    build_pwyw_lift, build_side_lift, predict_model_a, cap_at_capacity,
     INCLUDE_COMPS,
 )
 
@@ -44,6 +44,12 @@ def _holdout_predictions():
         pwyw_lift, _ = build_pwyw_lift(
             merged, prior, repeat_model, primary_sf, sf_ratio,
             primary, f1, f2, f3, f3a, f3b, f4, f5)
+        # Match production stack: predict_model_a applies side_lift to
+        # FestivalRole=='Side' events, so CI residuals must be measured
+        # against the same post-lift prediction (not the raw bucket prior).
+        side_lift, _ = build_side_lift(
+            merged, prior, repeat_model, primary_sf, sf_ratio,
+            primary, f1, f2, f3, f3a, f3b, f4, f5)
 
         gb = ["EventId", "EventName", "EventClass", "EventVenue",
               "EventGenre", "EventLoB", "EventSubGenre", "EventRepeat"]
@@ -66,7 +72,7 @@ def _holdout_predictions():
 
         fc = predict_model_a(actuals, repeat_model, primary_sf, sf_ratio,
                              primary, f1, f2, f3, f3a, f3b, f4, f5,
-                             pwyw_lift=pwyw_lift)
+                             pwyw_lift=pwyw_lift, side_lift=side_lift)
         fc["Pred_A"] = cap_at_capacity(fc["Pred_A"], fc["EventCapacity"])
         fc["Target"] = target
         frames.append(fc[["Target", "EventName", "FallbackLevel",
@@ -88,14 +94,18 @@ def _bootstrap_ci(arr, n_boot=BOOTSTRAP_N, alpha=ALPHA, seed=RNG_SEED):
     return float(np.mean(los)), float(np.mean(his))
 
 
-def _strip_pwyw(level):
-    return str(level).split(" × PWYW lift")[0]
+def _strip_lifts(level):
+    """Strip PWYW/Side lift suffixes so the base FallbackLevel groups cleanly."""
+    s = str(level)
+    for marker in (" × PWYW lift", " × Side lift"):
+        s = s.split(marker)[0]
+    return s
 
 
 def main():
     df = _holdout_predictions()
     df = df[(df["Pred_A"] > 0) & df["Actual"].notna() & (df["Actual"] > 0)].copy()
-    df["Level"] = df["FallbackLevel"].apply(_strip_pwyw)
+    df["Level"] = df["FallbackLevel"].apply(_strip_lifts)
     df["LogR"]  = np.log(df["Actual"] / df["Pred_A"])
 
     calib = {}

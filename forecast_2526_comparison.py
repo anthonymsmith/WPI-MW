@@ -446,6 +446,9 @@ def build_hierarchy_models(filtered):
     primary = primary.drop(columns=['WA_p_raw', 'WA_p_shrunk', 'N_p', 'WA_f3',
                                       'HasRecurring_p'])
 
+    # F1 shrinkage uses F3 (Class, Venue) as anchor, matching Primary above —
+    # not the natural F2 parent. F3 is the stable pool with the most data;
+    # routing through the (already-shrunk) F2 would compound uncertainty.
     f1 = f1.merge(
         f3[['EventClass', 'EventVenue', 'WA_f3']],
         on=['EventClass', 'EventVenue'], how='left')
