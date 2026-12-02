@@ -415,7 +415,19 @@ def main():
     write_summary_sheet(wb.create_sheet("Summary"), summary, n_total, actual_total, pred_total)
     write_business_sheet(wb.create_sheet("Forecast vs Actuals"), out)
     write_detail_sheet(wb.create_sheet("Detail"), out)
-    wb.save(OUT_XLSX)
+    # Atomic write: build to a dot-prefixed staging file then replace, so a
+    # crash mid-write doesn't corrupt the existing file and a file open in
+    # Excel can't abort the run. Dot-prefix keeps the staging file hidden.
+    out_dir, out_name = os.path.split(OUT_XLSX)
+    tmp_path = os.path.join(out_dir, f".{out_name}.staging.xlsx") if out_dir else f".{out_name}.staging.xlsx"
+    wb.save(tmp_path)
+    try:
+        os.replace(tmp_path, OUT_XLSX)
+    except PermissionError:
+        raise PermissionError(
+            f"Could not replace {OUT_XLSX} — is it open in Excel? "
+            f"Close it and the staged file at {tmp_path} will replace it on the next run."
+        )
 
     n_comp = (out["Status"] == "Completed").sum()
     n_upc  = (out["Status"] == "Upcoming").sum()

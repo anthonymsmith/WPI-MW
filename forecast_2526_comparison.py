@@ -396,8 +396,8 @@ def build_hierarchy_models(filtered):
     if 'VenueType' in ea.columns:
         venue_vt = (ea[['EventVenue', 'VenueType']]
                     .dropna().drop_duplicates('EventVenue'))
-        f3 = f3.merge(venue_vt, on='EventVenue', how='left')
-        f3 = f3.merge(f3b, on=['EventClass', 'VenueType'], how='left')
+        f3 = f3.merge(venue_vt, on='EventVenue', how='left', validate='many_to_one')
+        f3 = f3.merge(f3b, on=['EventClass', 'VenueType'], how='left', validate='many_to_one')
         f3['WA_f3_shrunk'] = (
             (f3['N_f3'] * f3['WA_f3_raw'] + SHRINKAGE_K * f3['WA_f3b'])
             / (f3['N_f3'] + SHRINKAGE_K)
@@ -415,7 +415,7 @@ def build_hierarchy_models(filtered):
     # below the venue pool.
     f2 = f2.merge(
         f3[['EventClass', 'EventVenue', 'WA_f3']],
-        on=['EventClass', 'EventVenue'], how='left')
+        on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
     f2['WA_f2_shrunk'] = (
         (f2['N_f2'] * f2['WA_f2_raw'] + SHRINKAGE_K * f2['WA_f3'])
         / (f2['N_f2'] + SHRINKAGE_K)
@@ -428,7 +428,7 @@ def build_hierarchy_models(filtered):
     # observed average.
     primary = primary.merge(
         f3[['EventClass', 'EventVenue', 'WA_f3']],
-        on=['EventClass', 'EventVenue'], how='left')
+        on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
     primary['WA_p_shrunk'] = (
         (primary['N_p'] * primary['WA_p_raw'] + SHRINKAGE_K * primary['WA_f3'])
         / (primary['N_p'] + SHRINKAGE_K)
@@ -451,7 +451,7 @@ def build_hierarchy_models(filtered):
     # routing through the (already-shrunk) F2 would compound uncertainty.
     f1 = f1.merge(
         f3[['EventClass', 'EventVenue', 'WA_f3']],
-        on=['EventClass', 'EventVenue'], how='left')
+        on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
     f1['WA_f1_shrunk'] = (
         (f1['N_f1'] * f1['WA_f1_raw'] + SHRINKAGE_K * f1['WA_f3'])
         / (f1['N_f1'] + SHRINKAGE_K)
@@ -511,7 +511,7 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
     has_repeat_col = 'EventRepeat' in fc.columns and repeat_model is not None \
                      and not repeat_model.empty
     if has_repeat_col:
-        fc = fc.merge(repeat_model, on='EventRepeat', how='left')
+        fc = fc.merge(repeat_model, on='EventRepeat', how='left', validate='many_to_one')
         # Gate single-obs repeat tags — one observation is too thin a prior
         # and leaks into unrelated sub-events that share the same tag.
         fc.loc[fc['RepeatCount'] < MIN_REPEAT_OBS, 'WA_rep'] = np.nan
@@ -525,27 +525,28 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
     if has_sf_col:
         fc = fc.merge(primary_sf,
                       on=['EventClass', 'EventVenue', 'EventLoB',
-                          'EventSubGenre', 'SeatFormat'], how='left')
+                          'EventSubGenre', 'SeatFormat'], how='left',
+                      validate='many_to_one')
         fc.loc[fc['N_psf'].fillna(0) < MIN_SEATFORMAT_OBS, 'WA_psf'] = np.nan
-        fc = fc.merge(sf_ratio, on=['EventVenue', 'SeatFormat'], how='left')
+        fc = fc.merge(sf_ratio, on=['EventVenue', 'SeatFormat'], how='left', validate='many_to_one')
     else:
         fc['WA_psf'] = np.nan
         fc['Ratio'] = np.nan
 
-    fc = fc.merge(primary, on=['EventClass', 'EventVenue', 'EventLoB', 'EventSubGenre'], how='left')
-    fc = fc.merge(f1, on=['EventClass', 'EventVenue', 'EventSubGenre'], how='left')
-    fc = fc.merge(f2, on=['EventClass', 'EventVenue', 'EventGenre'], how='left')
-    fc = fc.merge(f3, on=['EventClass', 'EventVenue'], how='left')
+    fc = fc.merge(primary, on=['EventClass', 'EventVenue', 'EventLoB', 'EventSubGenre'], how='left', validate='many_to_one')
+    fc = fc.merge(f1, on=['EventClass', 'EventVenue', 'EventSubGenre'], how='left', validate='many_to_one')
+    fc = fc.merge(f2, on=['EventClass', 'EventVenue', 'EventGenre'], how='left', validate='many_to_one')
+    fc = fc.merge(f3, on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
     has_vt = 'VenueType' in fc.columns and f3a is not None and not f3a.empty
     if has_vt:
-        fc = fc.merge(f3a, on=['EventClass', 'VenueType', 'EventSubGenre'], how='left')
-        fc = fc.merge(f3b, on=['EventClass', 'VenueType'], how='left')
+        fc = fc.merge(f3a, on=['EventClass', 'VenueType', 'EventSubGenre'], how='left', validate='many_to_one')
+        fc = fc.merge(f3b, on=['EventClass', 'VenueType'], how='left', validate='many_to_one')
     else:
         fc['WA_f3a'] = np.nan
         fc['WA_f3b'] = np.nan
-    fc = fc.merge(f4, on='EventSubGenre', how='left')
+    fc = fc.merge(f4, on='EventSubGenre', how='left', validate='many_to_one')
     if f5 is not None:
-        fc = fc.merge(f5, on='EventClass', how='left')
+        fc = fc.merge(f5, on='EventClass', how='left', validate='many_to_one')
 
     # Base (non-SF) prediction using the existing hierarchy.
     base = (
@@ -624,7 +625,7 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
 def predict_model_b(events_df_with_a, name_model):
     """Model B: use event name history (≥2 seasons); otherwise fall back to Model A."""
     fc = events_df_with_a.copy()
-    fc = fc.merge(name_model, on='EventName', how='left')
+    fc = fc.merge(name_model, on='EventName', how='left', validate='one_to_one')
 
     has_name_history = fc['NameSeasons'] >= 2
     fc['Pred_B'] = np.where(has_name_history, fc['NameWeightedAvg'], fc['Pred_A'])
@@ -782,12 +783,25 @@ def main():
     out['Error_Adj_Pct'] = ((out['Pred_Adj'] - out['Actual']) / out['Actual'] * 100).round(1)
     out['Error_B_Pct']   = ((out['Pred_B']   - out['Actual']) / out['Actual'] * 100).round(1)
 
-    with pd.ExcelWriter("forecasting/Forecast_2526_Comparison.xlsx", engine="openpyxl") as writer:
+    # Atomic write: build to a dot-prefixed staging .xlsx then replace, so a
+    # crash mid-write doesn't corrupt the existing file and a file open in
+    # Excel can't abort the run. Dot-prefix + .xlsx suffix satisfies both the
+    # pandas extension check and keeps the staging file hidden on macOS.
+    out_path = "forecasting/Forecast_2526_Comparison.xlsx"
+    tmp_path = "forecasting/.Forecast_2526_Comparison.staging.xlsx"
+    with pd.ExcelWriter(tmp_path, engine="openpyxl") as writer:
         out.to_excel(writer, sheet_name="2526_Comparison", index=False)
         name_model.sort_values('NameSeasons', ascending=False).to_excel(
             writer, sheet_name="Name_History", index=False)
+    try:
+        os.replace(tmp_path, out_path)
+    except PermissionError:
+        raise PermissionError(
+            f"Could not replace {out_path} — is it open in Excel? "
+            f"Close it and the staged file at {tmp_path} will replace it on the next run."
+        )
 
-    print(f"\n✅ Written to forecasting/Forecast_2526_Comparison.xlsx")
+    print(f"\n✅ Written to {out_path}")
 
 
 if __name__ == "__main__":

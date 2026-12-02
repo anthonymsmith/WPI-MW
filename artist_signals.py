@@ -202,6 +202,17 @@ def get_signals(artist_name, force_refresh=False):
     Always returns a dict (never raises); missing signals are None.
     """
     cache = _load_cache()
+    signals = _get_signals_with_cache(artist_name, cache, force_refresh=force_refresh)
+    _save_cache(cache)
+    return signals
+
+
+def _get_signals_with_cache(artist_name, cache, force_refresh=False):
+    """Core lookup — mutates the passed-in cache dict in place, no disk I/O.
+
+    Lets callers (e.g. bulk_fetch) amortize the JSON read/write across many
+    lookups instead of paying O(n) full-cache reads + writes.
+    """
     key = artist_name.strip().lower()
 
     if not force_refresh and key in cache and _cache_fresh(cache[key]):
@@ -212,14 +223,12 @@ def get_signals(artist_name, force_refresh=False):
             if wiki is not None:   # 0 = confirmed no page; positive = got views
                 entry["wikipedia_monthly_views"] = wiki
                 cache[key] = entry
-                _save_cache(cache)
         # Backfill Deezer if added after this entry was first cached
         if "deezer_fans" not in entry:
             dz = _deezer_lookup(artist_name)
             if dz is not None:
                 entry.update(dz)
                 cache[key] = entry
-                _save_cache(cache)
         return cache[key]
 
     signals = {
@@ -257,22 +266,30 @@ def get_signals(artist_name, force_refresh=False):
         signals.update(dz)
 
     cache[key] = signals
-    _save_cache(cache)
     return signals
 
 
 def bulk_fetch(artist_names, verbose=True):
-    """Fetch and cache signals for a list of artist names."""
+    """Fetch and cache signals for a list of artist names.
+
+    Reads the cache once, mutates in memory across all lookups, and writes
+    once at the end (or on exception). Replaces the earlier per-call
+    read-write pattern that was O(n) full disk hits.
+    """
+    cache = _load_cache()
     results = {}
-    for i, name in enumerate(artist_names):
-        if verbose:
-            print(f"  [{i+1}/{len(artist_names)}] {name} ...", end=" ", flush=True)
-        sig = get_signals(name)
-        results[name] = sig
-        if verbose:
-            sp = sig.get("spotify_popularity")
-            wv = sig.get("wikipedia_monthly_views")
-            print(f"Spotify={sp}  Wiki={wv:,}" if wv else f"Spotify={sp}  Wiki=–")
+    try:
+        for i, name in enumerate(artist_names):
+            if verbose:
+                print(f"  [{i+1}/{len(artist_names)}] {name} ...", end=" ", flush=True)
+            sig = _get_signals_with_cache(name, cache)
+            results[name] = sig
+            if verbose:
+                sp = sig.get("spotify_popularity")
+                wv = sig.get("wikipedia_monthly_views")
+                print(f"Spotify={sp}  Wiki={wv:,}" if wv else f"Spotify={sp}  Wiki=–")
+    finally:
+        _save_cache(cache)
     return results
 
 

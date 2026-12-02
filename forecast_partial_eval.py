@@ -1,9 +1,15 @@
 """
-Diagnostic: evaluate 25-26 forecast on events with EventDate <= 2025-12-11.
-These are the only events with reliable actuals given the 2024-12-11 SF export
-cutoff. Uses the patched artist-adjustment layer (tight priors + centering).
+Diagnostic: evaluate the target-season forecast on events with
+EventDate <= --cutoff. Useful for partial-season checks when the SF export
+only covers through a given date. Uses the patched artist-adjustment layer
+(tight priors + centering).
+
+Usage:
+    forecast_partial_eval.py                       # today's date, FORECAST_SEASON
+    forecast_partial_eval.py --cutoff 2025-12-11   # pin a historical cutoff
 """
 
+import argparse
 import pandas as pd
 import numpy as np
 
@@ -14,14 +20,25 @@ from forecast_2526_comparison import (
 )
 from forecast_artist_adjustment import apply_artist_adjustment
 
-CUTOFF = pd.Timestamp("2025-12-11")
+
+def _parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--cutoff", default=None,
+                   help="YYYY-MM-DD; evaluate events with EventDate <= this. "
+                        "Default: today.")
+    p.add_argument("--season", default=FORECAST_SEASON,
+                   help=f"Target season to evaluate (default: {FORECAST_SEASON}).")
+    return p.parse_args(argv)
 
 
-def main():
+def main(argv=None):
+    args = _parse_args(argv)
+    cutoff = pd.Timestamp(args.cutoff) if args.cutoff else pd.Timestamp.today().normalize()
+    season = args.season
     em, merged = load_data()
     merged["EventDate"] = pd.to_datetime(merged["EventDate"], errors="coerce")
 
-    all_prior = sorted([s for s in merged["Season"].dropna().unique() if s < FORECAST_SEASON])
+    all_prior = sorted([s for s in merged["Season"].dropna().unique() if s < season])
     filtered_train = get_training_df(merged, all_prior)
 
     (repeat_model, primary_sf, sf_ratio, primary, f1, f2, f3, f3a, f3b, f4, f5
@@ -35,11 +52,11 @@ def main():
         actuals_gb.append("VenueType")
     actuals = (
         merged[
-            (merged["Season"] == FORECAST_SEASON)
+            (merged["Season"] == season)
             & (merged["EventType"] == "Live")
             & (merged["EventStatus"] == "Complete")
             & (merged["TicketStatus"] == "Active")
-            & (merged["EventDate"] <= CUTOFF)
+            & (merged["EventDate"] <= cutoff)
             & qty_mask
         ]
         .groupby(actuals_gb, group_keys=False, dropna=False)
@@ -88,7 +105,7 @@ def main():
 
     # --- metrics ----------------------------------------------------------
     print("\n" + "=" * 75)
-    print(f"25-26 through {CUTOFF.date()}  (n={len(fc)} completed events)")
+    print(f"{season} through {cutoff.date()}  (n={len(fc)} completed events)")
     print("=" * 75)
     print_metrics("Model A: Hierarchy (base)",              fc, "Pred_A")
     print_metrics("Model A + Artist Bayesian adj (patched)", fc, "Pred_Adj")
