@@ -15,12 +15,12 @@ from forecast_artist_adjustment import apply_artist_adjustment, print_adjustment
 # WEIGHTS, FORECAST_SEASON, assign_season_weight live in forecast_config now;
 # re-exported from this module so downstream `from forecast_2526_comparison
 # import WEIGHTS, …` imports keep working.
-from forecast_config import WEIGHTS, FORECAST_SEASON, assign_season_weight  # noqa: F401
+from forecast_config import (
+    WEIGHTS, FORECAST_SEASON, assign_season_weight,
+    WORKING_DIR, INCLUDE_COMPS,
+)  # noqa: F401
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
-
-WORKING_DIR = '/Users/antho/Documents/WPI-MW'
-INCLUDE_COMPS = True
 
 # Minimum observations for EventRepeat tag to fire the repeat level.
 # Major artists rarely visit MW 3+ times, so a single prior visit should

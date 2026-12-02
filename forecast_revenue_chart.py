@@ -22,7 +22,7 @@ from matplotlib.patches import Patch
 ANON       = "--anon" in sys.argv
 SCALE      = "--scale" in sys.argv      # keep dollar scale even in anon (for visuals)
 HORIZONTAL = "--horizontal" in sys.argv # events on Y axis, side-by-side bars (larger fonts)
-WORKING_DIR = "/Users/antho/Documents/WPI-MW"
+from forecast_config import WORKING_DIR
 os.chdir(WORKING_DIR)
 
 PRED   = "#1A3A5C"   # navy

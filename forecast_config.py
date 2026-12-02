@@ -11,6 +11,18 @@ Change a value here; every consumer picks it up on next run.
 
 import pandas as pd
 
+# ─── Repo location ────────────────────────────────────────────────────────
+# Scripts hard-chdir to this before I/O. Set once here instead of per-file
+# (previously duplicated verbatim in 14 scripts). Override at the shell with
+# `MW_WORKING_DIR=/path/elsewhere` if running on another machine.
+import os as _os
+WORKING_DIR = _os.environ.get('MW_WORKING_DIR', '/Users/antho/Documents/WPI-MW')
+
+# ─── Comp-ticket handling ────────────────────────────────────────────────
+# True: use all tickets (paid + comp) for training/eval.
+# False: paid only (TicketTotal > 0). Flip here, every consumer picks it up.
+INCLUDE_COMPS = True
+
 # ─── Season weights for training ──────────────────────────────────────────
 # Empirical Bayes shrinkage tuned on pre-pandemic + recovery seasons.
 # forecast_weight_optim.py can override this by passing a custom weights

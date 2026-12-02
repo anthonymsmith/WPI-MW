@@ -16,7 +16,7 @@ from datetime import date
 import pandas as pd
 
 ANON = "--anon" in sys.argv
-WORKING_DIR = "/Users/antho/Documents/WPI-MW"
+from forecast_config import WORKING_DIR
 os.chdir(WORKING_DIR)
 
 NAVY   = "#1A3A5C"

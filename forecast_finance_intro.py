@@ -12,7 +12,7 @@ import os
 from datetime import date
 import pandas as pd
 
-WORKING_DIR = "/Users/antho/Documents/WPI-MW"
+from forecast_config import WORKING_DIR
 os.chdir(WORKING_DIR)
 
 NAVY   = "#1A3A5C"

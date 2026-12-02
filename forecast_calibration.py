@@ -17,11 +17,8 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from forecast_config import (
     EVAL_SEASONS, ALL_SEASONS_ORDERED, WEIGHTS as BEST_WEIGHTS,
-    assign_season_weight,
+    assign_season_weight, WORKING_DIR, INCLUDE_COMPS,
 )  # noqa: F401
-
-WORKING_DIR = '/Users/antho/Documents/WPI-MW'
-INCLUDE_COMPS = True
 
 
 def seasons_before(target):

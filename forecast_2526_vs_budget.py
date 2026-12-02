@@ -18,9 +18,11 @@ import warnings
 
 warnings.filterwarnings("ignore")
 
-WORKING_DIR = '/Users/antho/Documents/WPI-MW'
+from forecast_config import (
+    FORECAST_SEASON, WEIGHTS, assign_season_weight, WORKING_DIR,
+)  # noqa: F401
+
 SALES_FILE  = '25-26 Sales as of 4.9.26.xlsx'
-from forecast_config import FORECAST_SEASON, WEIGHTS, assign_season_weight  # noqa: F401
 
 
 # ── Load sales actuals ─────────────────────────────────────────────────────────

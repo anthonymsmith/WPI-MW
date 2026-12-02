@@ -26,7 +26,7 @@ from matplotlib.patches import Patch
 ANON  = "--anon" in sys.argv
 SCALE = "--scale" in sys.argv   # keep tick scale even in anon (for visuals)
 
-WORKING_DIR = "/Users/antho/Documents/WPI-MW"
+from forecast_config import WORKING_DIR
 os.chdir(WORKING_DIR)
 
 # Navy family — predicted

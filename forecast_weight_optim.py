@@ -19,11 +19,8 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 from forecast_config import (
     ALL_SEASONS_ORDERED, EVAL_SEASONS,
     WEIGHTS as BASELINE_WEIGHTS,
-    assign_season_weight,
+    assign_season_weight, WORKING_DIR, INCLUDE_COMPS,
 )  # noqa: F401
-
-WORKING_DIR = '/Users/antho/Documents/WPI-MW'
-INCLUDE_COMPS = True
 
 
 def load_data():

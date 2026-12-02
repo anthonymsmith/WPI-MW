@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.ticker import PercentFormatter
 
-WORKING_DIR = '/Users/antho/Documents/WPI-MW'
+from forecast_config import WORKING_DIR
 os.chdir(WORKING_DIR)
 
 # ── Palette ────────────────────────────────────────────────────────────────

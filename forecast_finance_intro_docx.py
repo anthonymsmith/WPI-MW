@@ -24,7 +24,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 ANON  = "--anon" in sys.argv
 SCALE = "--scale" in sys.argv
-WORKING_DIR = "/Users/antho/Documents/WPI-MW"
+from forecast_config import WORKING_DIR
 os.chdir(WORKING_DIR)
 
 
