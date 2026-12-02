@@ -1,9 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
-
-# In[1]:
-
-
 """
 Copyright (c) Nolichucky Associates 2024. All Rights Reserved.
 
@@ -18,87 +13,90 @@ Project: Music Worcester Patron and Event Analytics
 
 Author: Anthony Smith
 Date: September, 2024
+
+Usage:
+    .venv1/bin/python MWSalesSumm_run.py [--anonymize] [--log-level DEBUG]
+                                         [--data-dir /path] [--sales-file name.csv]
 """
-import os
+import argparse
 import logging
+import os
 import sys
 from datetime import timedelta
 from time import perf_counter
 
-from IPython.display import display
 import MW_functions as mw
 
-# set and change to working directory
-default_data_dir = '/Users/antho/Documents/WPI-MW'
-#data_dir = default_data_dir
-data_dir = input("Enter the name of the home directory: [WPI-MW]") or default_data_dir
-os.chdir(data_dir)
+DEFAULT_DATA_DIR = '/Users/antho/Documents/WPI-MW'
+DEFAULT_SALES_FILE = 'SalesforceLatest.csv'
 
-# Set default logging level and update based on user input
-default_log_level = 'INFO'
-user_input_log_level = input("Enter logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL) [INFO]: ") or default_log_level
-numeric_level = getattr(logging, user_input_log_level.upper(), None)
-if not isinstance(numeric_level, int):
-    raise ValueError(f'Invalid log level: {user_input_log_level}')
+
+def _parse_args(argv=None):
+    p = argparse.ArgumentParser(
+        description='Run the Music Worcester sales/patron processing pipeline (stage 1).'
+    )
+    p.add_argument('--data-dir', default=DEFAULT_DATA_DIR,
+                   help=f'Working directory (default: {DEFAULT_DATA_DIR})')
+    p.add_argument('--sales-file', default=DEFAULT_SALES_FILE,
+                   help=f'Raw Salesforce export CSV (default: {DEFAULT_SALES_FILE})')
+    p.add_argument('--anonymize', action='store_true',
+                   help='Use anonymized dataset (skip identity + geo processing)')
+    p.add_argument('--log-level', default='INFO',
+                   choices=['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
+                   help='Console log level (default: INFO). File log is always DEBUG.')
+    return p.parse_args(argv)
+
+
+args = _parse_args()
+data_dir = args.data_dir
+anonymized = args.anonymize
+sales_file = args.sales_file
+numeric_level = getattr(logging, args.log_level.upper())
+
+os.chdir(data_dir)
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 if not logger.handlers:
-    # Create log file handlers
     f_handler = logging.FileHandler(os.path.join(data_dir, 'sales.log'), mode='w')
-    f_formatter = logging.Formatter('%(asctime)s - %(lineno)s - %(levelname)s - %(message)s')
-    f_handler.setFormatter(f_formatter)
+    f_handler.setFormatter(logging.Formatter('%(asctime)s - %(lineno)s - %(levelname)s - %(message)s'))
     f_handler.setLevel(logging.DEBUG)
     logger.addHandler(f_handler)
 
-    # Create log stream handlers
     c_handler = logging.StreamHandler(sys.stdout)
-    c_formatter = logging.Formatter('%(levelname)s - %(message)s')
-    c_handler.setFormatter(c_formatter)
+    c_handler.setFormatter(logging.Formatter('%(levelname)s - %(message)s'))
     c_handler.setLevel(numeric_level)
     logger.addHandler(c_handler)
-#logger.debug(f"Effective logger level: {logger.getEffectiveLevel()}")
-#logger.debug(f'Working directory is: {data_dir}')
 
 # input file names
-manifest_file = 'EventManifest.xlsx' # Manually created with event attributes
-PnL_file = 'Budget/EventPnL.xlsx' # Manually updated Event Profit and Loss file
-default_sales_file = 'SalesforceLatest.csv' # raw Saleforce input file
-AccountId_file = 'All Accounts Contacts IDs.csv' # currently not used.
-chorus_file = 'Worcester Chorus current members.xlsx' # List of chorus members, manually created
-regions_file = 'regions_computed.csv' # input file to define region mapping.
-board_file = 'BoardCorporators.csv' # input file to identify board and corporators
+manifest_file = 'EventManifest.xlsx'            # Manually created with event attributes
+PnL_file      = 'Budget/EventPnL.xlsx'          # Manually updated Event Profit and Loss file
+chorus_file   = 'Worcester Chorus current members.xlsx'  # Chorus members (manual)
+regions_file  = 'regions_computed.csv'          # Region mapping
+board_file    = 'BoardCorporators.csv'          # Board/corporators
 
 # output file names
-PnLProcessed_file = 'Budget/EventPnLProcessed.csv' # Merged event manifest and PnL data
-default_output_file = 'DataMerge.csv' # full processed transaction file
-output_file = default_output_file
-anon_output_file = 'anon_' + output_file # anonymized form
-rates_file = 'RetChurnRates.csv'
+PnLProcessed_file = 'Budget/EventPnLProcessed.csv'
+output_file       = 'DataMerge.csv'
+anon_output_file  = 'anon_' + output_file
+rates_file        = 'RetChurnRates.csv'
+patrons_file      = 'Patrons.csv'
 
-#user_output_file = input("Enter the name of the output file: ") or default_output_file7
-patron_input_file = output_file # Only used to avoid regenerating Lat/Long TODO: clean this up.
-patrons_file = 'Patrons.csv' # output patron details
+# Static parameters
+usps_userid         = '3MUSIC10O3813'
+RFMScoreThreshold   = 0      # RFM score below which we don't look up lat/long
+# Geocoding disabled by default — ZIP-based region assignment is sufficient for
+# current regional views. Flip to True (and export GOOGLE_GEOCODE_API_KEY) to
+# re-enable Lat/Long lookup.
+GetLatLong          = False
+yearsOfData         = 15     # transaction history to keep
+new_threshold       = 250    # days since First Event for "New"
+reengaged_threshold = 2.5    # years since previous event for "Returning"
 
-# Assign static parameters. NOTE: some of these could be reduced.
-anonymized_defaut = False
-anonymized_input = input("Anonymize dataset? [False]").strip().lower()
-anonymized = anonymized_input in ('true', '1', 'yes') if anonymized_input else anonymized_defaut
-
-usps_userid = '3MUSIC10O3813'
-RFMScoreThreshold = 0 # RFM score below which we don't look up lat/long
-GetLatLong = True
-yearsOfData = 15 # to keep
-new_threshold = 250 # days since First Event for determining "New"
-reengaged_threshold = 2.5 # years determining previous event for "Returning"
-
-# Prompt the user for the sales file
-sales_file = default_sales_file
-#sales_file = input("Enter the name of the sales file: ") or default_sales_fil
-
-logger.info(f'Input files are: {manifest_file},{PnL_file}, {sales_file}, {regions_file}')
-logger.info(f'Output files are: {PnLProcessed_file}, {output_file}')
+logger.info('Input files:  %s, %s, %s, %s', manifest_file, PnL_file, sales_file, regions_file)
+logger.info('Output files: %s, %s', PnLProcessed_file, output_file)
+logger.info('Mode: %s', 'anonymized' if anonymized else 'full')
 
 """
 Function: main
@@ -206,36 +204,20 @@ def main(manifest_file,
                                        reengaged_threshold,
                                        logger)
 
-#main program
-try:
-    start = perf_counter()
-    if __name__ == '__main__':
-
+if __name__ == '__main__':
+    try:
+        start = perf_counter()
         main(manifest_file,
              PnL_file,
              PnLProcessed_file,
              sales_file,
              regions_file,
              output_file)
-    end = perf_counter()
-    timing = timedelta(seconds=(end-start))
-
-    formatted_timing = ("{:.2f}"
-                        "").format(timing.total_seconds())
-    print(f'Success. Total Time: {formatted_timing}')
-
-
-except Exception as e:
-    logger.error(f'Exception caught: {e}')
-
-
-# In[ ]:
-
-
-
-
-
-# In[ ]:
+        elapsed = timedelta(seconds=(perf_counter() - start)).total_seconds()
+        print(f'Success. Total Time: {elapsed:.2f}s')
+    except Exception:
+        logger.exception('Pipeline failed')
+        sys.exit(1)
 
 
 

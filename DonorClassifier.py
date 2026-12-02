@@ -26,19 +26,43 @@ Output:
                                        separate unmatched-donor review sheet
 """
 
+import argparse
 import difflib
 import logging
 import os
+import re
 import sys
 
 import numpy as np
 import pandas as pd
 
+
+def _norm_name(s):
+    """Lowercase, collapse internal whitespace, strip — for cross-source name matching.
+
+    Patrons.csv (from Salesforce exports) and DonationsLatest.xlsx both carry raw
+    AccountName strings whose casing and whitespace can differ. Normalizing both
+    sides before any set/merge closes silent-drop gaps noted in review.
+    """
+    if pd.isna(s):
+        return ''
+    return re.sub(r'\s+', ' ', str(s)).strip().lower()
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-default_data_dir = '/Users/antho/Documents/WPI-MW'
-data_dir = input(f'Enter data directory [{default_data_dir}]: ').strip() or default_data_dir
+DEFAULT_DATA_DIR = '/Users/antho/Documents/WPI-MW'
+
+_parser = argparse.ArgumentParser(
+    description='Classify patrons into donor prospect tranches (stage 2).'
+)
+_parser.add_argument('--data-dir', default=DEFAULT_DATA_DIR,
+                     help=f'Working directory (default: {DEFAULT_DATA_DIR})')
+_parser.add_argument('--log-level', default='INFO',
+                     choices=['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
+                     help='Console log level (default: INFO). File log is always DEBUG.')
+_args = _parser.parse_args()
+data_dir = _args.data_dir
 os.chdir(data_dir)
 
 patrons_file  = 'Patrons.csv'
@@ -95,7 +119,7 @@ logger.setLevel(logging.DEBUG)
 if not logger.handlers:
     c_handler = logging.StreamHandler(sys.stdout)
     c_handler.setFormatter(logging.Formatter('%(levelname)s - %(message)s'))
-    c_handler.setLevel(logging.INFO)
+    c_handler.setLevel(getattr(logging, _args.log_level.upper()))
     logger.addHandler(c_handler)
 
     f_handler = logging.FileHandler(os.path.join(data_dir, 'donor_classifier.log'), mode='w')
@@ -174,9 +198,12 @@ logger.info('Giving seasons — Fall: %s  Spring: %s  Both: %s  Mixed: %s',
 # ---------------------------------------------------------------------------
 # Identify donor accounts with no matching patron record
 # ---------------------------------------------------------------------------
-matched_names    = set(patrons_df['AccountName'])
+# Normalize both sides (lowercase, collapsed whitespace) before matching
+patrons_df['_NameKey']    = patrons_df['AccountName'].map(_norm_name)
+donor_summary['_NameKey'] = donor_summary['Account Name'].map(_norm_name)
+matched_keys     = set(patrons_df['_NameKey'])
 unmatched_donors = donor_summary[
-    ~donor_summary['Account Name'].isin(matched_names)
+    ~donor_summary['_NameKey'].isin(matched_keys)
 ].copy()
 logger.info('%s donor accounts have no matching patron record (name mismatch or no ticket history)',
             f'{len(unmatched_donors):,}')
@@ -185,7 +212,8 @@ logger.info('%s donor accounts have no matching patron record (name mismatch or 
 # Fuzzy-match unmatched donors against patron names
 # Helps identify Account Name mismatches (whitespace, nicknames, title variants)
 # ---------------------------------------------------------------------------
-_patron_names = sorted(matched_names)  # sorted list for get_close_matches
+# Fuzzy matching operates on display names (not normalized keys) so staff see real matches
+_patron_names = sorted(set(patrons_df['AccountName'].dropna()))
 
 def _best_match(name, candidates, cutoff=0.60):
     """Return (best_match, score) for name against candidates, or ('', 0.0)."""
@@ -236,15 +264,20 @@ review_df = review_df[[c for c in _review_cols if c in review_df.columns]]
 review_df = review_df.sort_values('Match Score', ascending=False)
 
 # ---------------------------------------------------------------------------
-# Join to patrons (single left join)
+# Join to patrons (single left join on normalized name key)
 # ---------------------------------------------------------------------------
 logger.info('Merging patron and donor data...')
+# Warn (don't fail) if normalization collapses distinct raw names into one key
+_dup_donor_keys = donor_summary['_NameKey'].duplicated().sum()
+if _dup_donor_keys:
+    logger.warning(
+        '%s donor accounts share a normalized name key with another; '
+        'review DonorNameMatchReview.xlsx for near-duplicates.', _dup_donor_keys)
 df = patrons_df.merge(
     donor_summary,
-    left_on  = 'AccountName',
-    right_on = 'Account Name',
+    on       = '_NameKey',
     how      = 'left',
-).drop(columns='Account Name')
+).drop(columns=['_NameKey', 'Account Name'])
 
 df[['LifetimeDonations', 'AverageDonation', 'DonationCount']] = (
     df[['LifetimeDonations', 'AverageDonation', 'DonationCount']].fillna(0)
@@ -260,7 +293,11 @@ logger.info('%s patrons matched to donation records; %s with no donation history
 # ---------------------------------------------------------------------------
 # Derived fields
 # ---------------------------------------------------------------------------
-today = pd.Timestamp('today')
+# Pin reference date to midnight so a run near a day boundary is deterministic.
+# WPI_TODAY=YYYY-MM-DD overrides (e.g. for hindcast reproducibility).
+_wpi_today = os.environ.get('WPI_TODAY')
+today = pd.Timestamp(_wpi_today).normalize() if _wpi_today else pd.Timestamp('today').normalize()
+logger.info('Using reference date: %s', today.date())
 df['MonthsSinceLastDonation'] = (
     (today - df['LastDonationDate']).dt.days / 30
 ).fillna(9999)

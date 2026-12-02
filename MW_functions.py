@@ -45,8 +45,8 @@ def load_event_manifest(manifest_file, logger):
     # Fix dates
     event_df['EventDate'] = pd.to_datetime(event_df['EventDate'].copy()).dt.date
 
-    # Remove test events
-    event_df = event_df[event_df['EventName'].str.contains('test|TEST|Test', case=False) == False]
+    # Remove test events (na=False keeps NaN-name rows instead of silently dropping them)
+    event_df = event_df[~event_df['EventName'].str.contains('test', case=False, na=False)]
     logger.debug(f'Event shape {event_df.shape}')
 
     # Fill missing values
@@ -416,7 +416,7 @@ def event_counts(df, logger, event_column):
                                                    fill_value=0).reset_index()
 
     # Merge only the necessary event count columns back to the original DataFrame
-    merged_df = df.merge(event_counts_df, on='AccountId', how='left')
+    merged_df = df.merge(event_counts_df, on='AccountId', how='left', validate='many_to_one')
 
     # Logging details
     logger.debug('Subscriber totals after %s merge: %s', event_column, merged_df["Subscriber"].value_counts())
@@ -981,7 +981,7 @@ def add_full_price_rate(df, logger):
     per_patron['FullPriceRate'] = (per_patron['_FullPriceCount'] / per_patron['_PaidCount']).round(3)
     per_patron = per_patron.drop(columns=['_PaidCount', '_FullPriceCount'])
 
-    df = df.merge(per_patron, on='AccountId', how='left')
+    df = df.merge(per_patron, on='AccountId', how='left', validate='many_to_one')
     df['FullPriceRate'] = df['FullPriceRate'].fillna(0.0)
 
     logger.info('Full-price rate computed. Execution Time: %s', _elapsed(start))
@@ -1053,7 +1053,7 @@ def get_patron_details(df,
         df = df.rename(columns={'Season': 'LatestSeason'})
 
         key_events = add_key_events(df, logger)
-        df = df.merge(key_events, on='AccountId', how='left')
+        df = df.merge(key_events, on='AccountId', how='left', validate='many_to_one')
 
         df = add_bulk_buyers(df, logger)
         df = add_full_price_rate(df, logger)
@@ -1062,9 +1062,9 @@ def get_patron_details(df,
         genre_scores = mod.calculate_event_scores(df, logger, event_column='EventGenre')
         class_scores = mod.calculate_event_scores(df, logger, event_column='EventClass', use_tfidf=True)
         venue_scores = mod.calculate_event_scores(df, logger, event_column='EventVenue')
-        df = df.merge(genre_scores, on='AccountId', how='left')
-        df = df.merge(class_scores, on='AccountId', how='left')
-        df = df.merge(venue_scores, on='AccountId', how='left')
+        df = df.merge(genre_scores, on='AccountId', how='left', validate='many_to_one')
+        df = df.merge(class_scores, on='AccountId', how='left', validate='many_to_one')
+        df = df.merge(venue_scores, on='AccountId', how='left', validate='many_to_one')
         del genre_scores, class_scores, venue_scores
 
         logger.info('Calculating Patron metrics...')
@@ -1091,7 +1091,7 @@ def get_patron_details(df,
                         'PenultimateEvent', 'PenultimateEventDate', 'LatestEvent', 'LatestEventDate', 'LatestSeason']
         last_entry_df = last_entry_df[keep_columns]
 
-        df = last_entry_df.merge(metrics_df, on='AccountId', how='left').sort_values(
+        df = last_entry_df.merge(metrics_df, on='AccountId', how='left', validate='one_to_one').sort_values(
             by=['MonetaryScore', 'FrequencyScore', 'RecencyScore'], ascending=False)
 
         # Convert days to months
@@ -1235,9 +1235,18 @@ def plot_2D_scatter(x,x_label, y, y_label, logger):
     plt.title(f'Distribution of {x_label} and {y_label}')
     plt.show()
 def get_geocode_info(address):
-    """Call Google Geocoding API for address; return location dict or None on failure."""
+    """Call Google Geocoding API for address; return location dict or None on failure.
 
-    google_api_key = 'AIzaSyAC4jkZD-p7bkor1InDTyw2Q2ULXK23yLw'
+    Requires GOOGLE_GEOCODE_API_KEY in the environment. Only called when the
+    pipeline is run with GetLatLong=True; set it to False to skip geocoding
+    entirely (ZIP-based region assignment does not need Lat/Long).
+    """
+    google_api_key = os.environ.get('GOOGLE_GEOCODE_API_KEY')
+    if not google_api_key:
+        raise RuntimeError(
+            "GOOGLE_GEOCODE_API_KEY is not set. Either export the key "
+            "(e.g. in your shell profile) or run with GetLatLong=False."
+        )
     base_url = 'https://maps.googleapis.com/maps/api/geocode/json'
     params = {'address': address, 'key': google_api_key}
     try:
@@ -1325,7 +1334,9 @@ def calculate_retention_and_churn(df, logger=None):
     Returns:
     --------
     pd.DataFrame
-        A DataFrame indexed by FiscalYear, containing:
+        A DataFrame indexed by FiscalYear (season starting year; the row for
+        2025 is retention from the 2024-25 season into 2025-26), containing:
+        - Season label, e.g. '2025-26'
         - Total Patrons Previous Year
         - New Patrons Previous Year
         - Retained New Patrons
@@ -1336,9 +1347,14 @@ def calculate_retention_and_churn(df, logger=None):
         - 3-Year Retention & Churn Rates (excluding recent joiners)
     """
 
-    # Convert to datetime and assign fiscal year
+    # Work on a copy so the caller's FiscalYear column isn't overwritten.
+    df = df[['AccountId', 'EventDate']].copy()
+
+    # Convert to datetime and assign fiscal year.
+    # Season label = starting year (Jul 2025-Jun 2026 -> 2025), matching
+    # calculate_regularity / calculate_patron_metrics in Model_functions.py.
     df['EventDate'] = pd.to_datetime(df['EventDate'])
-    df['FiscalYear'] = df['EventDate'].dt.year + (df['EventDate'].dt.month >= 7)
+    df['FiscalYear'] = df['EventDate'].dt.year - (df['EventDate'].dt.month < 7)
     df['FirstFiscalYear'] = df.groupby('AccountId')['FiscalYear'].transform('min')
 
     retention_data = []
@@ -1399,6 +1415,7 @@ def calculate_retention_and_churn(df, logger=None):
         # Append results
         retention_data.append({
             'FiscalYear': current_year,
+            'Season': f"{current_year}-{str(current_year + 1)[-2:]}",
             'Total Patrons Previous Year': len(patrons_prev),
             'New Patrons Previous Year': len(new_prev),
             'Retained New Patrons': retained_new,
