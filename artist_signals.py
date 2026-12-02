@@ -6,7 +6,9 @@ Caches results so APIs are only called once per artist.
 All lookups gracefully return None on failure so the adjustment
 layer can fall back to the bucket prior.
 
-Last.fm: set LASTFM_API_KEY (or hardcoded below).
+Last.fm: set LASTFM_API_KEY. Missing key = signal skipped (soft-fail to
+         Wikipedia/Deezer); unlike the geocode key, Last.fm is one of several
+         signals so the module degrades rather than aborting.
 Spotify: optional — set SPOTIFY_CLIENT_ID + SPOTIFY_CLIENT_SECRET.
 Wikipedia: no auth required.
 Deezer: no auth required. Strong for classical recitalists (album count
@@ -24,7 +26,9 @@ from datetime import datetime, timedelta
 CACHE_FILE = Path(__file__).parent / "artist_signals_cache.json"
 CACHE_MAX_AGE_DAYS = 90   # re-fetch after 90 days
 
-LASTFM_API_KEY = os.environ.get("LASTFM_API_KEY", "012c83319a3bcb27dd1420020a83ec55")
+LASTFM_API_KEY = os.environ.get("LASTFM_API_KEY")
+if not LASTFM_API_KEY:
+    print("[artist_signals] LASTFM_API_KEY not set — Last.fm signal will be skipped.")
 
 
 def _load_cache():
