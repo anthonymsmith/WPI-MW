@@ -12,15 +12,15 @@ import numpy as np
 import os
 import warnings
 from forecast_artist_adjustment import apply_artist_adjustment, print_adjustment_summary
+# WEIGHTS, FORECAST_SEASON, assign_season_weight live in forecast_config now;
+# re-exported from this module so downstream `from forecast_2526_comparison
+# import WEIGHTS, …` imports keep working.
+from forecast_config import WEIGHTS, FORECAST_SEASON, assign_season_weight  # noqa: F401
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 WORKING_DIR = '/Users/antho/Documents/WPI-MW'
 INCLUDE_COMPS = True
-FORECAST_SEASON = '25-26'
-
-WEIGHTS = {'19-20': 1.0, '20-21': 0.3, '21-22': 0.7,
-           '22-23': 2.0, '23-24': 3.0, '24-25': 3.0}
 
 # Minimum observations for EventRepeat tag to fire the repeat level.
 # Major artists rarely visit MW 3+ times, so a single prior visit should
@@ -54,12 +54,6 @@ MIN_SEATFORMAT_OBS = 3
 # Artists] were dragging predictions toward 933 while the broader
 # Standard-at-MH prior sits around 500.
 SHRINKAGE_K = 3.0
-
-
-def assign_season_weight(season):
-    if pd.isnull(season): return 1.0
-    if season < "19-20": return 1.0
-    return WEIGHTS.get(season, 1.0)
 
 
 def load_data():

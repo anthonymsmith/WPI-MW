@@ -23,9 +23,8 @@ from openpyxl.utils import get_column_letter
 
 os.chdir("/Users/antho/Documents/WPI-MW")
 
-from forecast_2526_comparison import load_data, WEIGHTS
-
-FORECAST_SEASON = "25-26"
+from forecast_2526_comparison import load_data
+from forecast_config import WEIGHTS, FORECAST_SEASON  # noqa: F401
 FORECAST_XLSX   = "forecasting/Forecast_2526_FullSeason.xlsx"
 OUT_XLSX        = "forecasting/Forecast_2526_Revenue_Hindcast.xlsx"
 

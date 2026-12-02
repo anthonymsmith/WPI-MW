@@ -30,8 +30,7 @@ from forecast_2526_comparison import (
 from forecast_artist_adjustment import apply_artist_adjustment
 from forecast_bucket_ci import apply_bucket_ci
 from forecast_comp_split import build_comp_rates, apply_comp_split
-
-FORECAST_SEASON = "25-26"
+from forecast_config import FORECAST_SEASON  # noqa: F401
 OUT_XLSX = "forecasting/Forecast_2526_FullSeason.xlsx"
 
 NAVY        = "1A3A5C"

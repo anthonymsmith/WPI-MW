@@ -1,0 +1,55 @@
+"""
+Centralized configuration for the Music Worcester forecast pipeline.
+
+Single source of truth for season weights, target-season labels, and shared
+constants used across forecast_2526_*.py, forecast_eval_*.py,
+forecast_calibration.py, forecast_weight_optim.py, forecast_revenue_hindcast.py,
+and build_fallback_ci_calibration.py.
+
+Change a value here; every consumer picks it up on next run.
+"""
+
+import pandas as pd
+
+# ─── Season weights for training ──────────────────────────────────────────
+# Empirical Bayes shrinkage tuned on pre-pandemic + recovery seasons.
+# forecast_weight_optim.py can override this by passing a custom weights
+# dict to assign_season_weight().
+WEIGHTS = {
+    '19-20': 1.0,  # pre-pandemic
+    '20-21': 0.3,  # pandemic — minimal programming
+    '21-22': 0.7,  # phased return, reduced capacity
+    '22-23': 2.0,  # full return of normal audiences
+    '23-24': 3.0,
+    '24-25': 3.0,
+}
+
+# ─── Target season + evaluation windows ───────────────────────────────────
+FORECAST_SEASON = '25-26'
+
+# Temporal-holdout evaluation seasons (each eval script trains on everything
+# before the target, predicts the target, computes MAPE/WAPE/Bias).
+EVAL_SEASONS = ['22-23', '23-24', '24-25']
+
+# Full ordered season history — scaffolding for honest-eval loops and
+# calibration scripts that need to find the next season after an arbitrary
+# target. Extend when a new season starts tracking.
+ALL_SEASONS_ORDERED = [
+    '14-15', '15-16', '16-17', '17-18', '18-19',
+    '19-20', '20-21', '21-22', '22-23', '23-24',
+    '24-25', '25-26',
+]
+
+
+def assign_season_weight(season, weights=None):
+    """Return the training weight for a season, defaulting to WEIGHTS.
+
+    Pre-19-20 seasons and unknown seasons default to 1.0. Pass a custom
+    `weights` dict (e.g. from forecast_weight_optim.py's tuner) to override
+    the shared WEIGHTS without mutating module state.
+    """
+    if pd.isnull(season):
+        return 1.0
+    if season < '19-20':
+        return 1.0
+    return (weights if weights is not None else WEIGHTS).get(season, 1.0)

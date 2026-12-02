@@ -16,27 +16,14 @@ from scipy.optimize import minimize
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
+from forecast_config import (
+    ALL_SEASONS_ORDERED, EVAL_SEASONS,
+    WEIGHTS as BASELINE_WEIGHTS,
+    assign_season_weight,
+)  # noqa: F401
+
 WORKING_DIR = '/Users/antho/Documents/WPI-MW'
 INCLUDE_COMPS = True
-
-# Seasons in chronological order for temporal holdout
-ALL_SEASONS_ORDERED = ['14-15', '15-16', '16-17', '17-18', '18-19',
-                       '19-20', '20-21', '21-22', '22-23', '23-24', '24-25']
-
-# Hindcast targets — must have at least a few prior seasons for meaningful training
-EVAL_SEASONS = ['22-23', '23-24', '24-25']
-
-# Current weights (baseline)
-BASELINE_WEIGHTS = {
-    '19-20': 1.0, '20-21': 0.3, '21-22': 0.7,
-    '22-23': 2.0, '23-24': 3.0, '24-25': 3.0,
-}
-
-
-def assign_season_weight(season, weights):
-    if pd.isnull(season): return 1.0
-    if season < "19-20": return 1.0
-    return weights.get(season, 1.0)
 
 
 def load_data():

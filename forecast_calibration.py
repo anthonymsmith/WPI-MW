@@ -15,26 +15,18 @@ from scipy.optimize import minimize_scalar
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
+from forecast_config import (
+    EVAL_SEASONS, ALL_SEASONS_ORDERED, WEIGHTS as BEST_WEIGHTS,
+    assign_season_weight,
+)  # noqa: F401
+
 WORKING_DIR = '/Users/antho/Documents/WPI-MW'
 INCLUDE_COMPS = True
-EVAL_SEASONS = ['22-23', '23-24', '24-25']
-
-ALL_SEASONS_ORDERED = ['14-15', '15-16', '16-17', '17-18', '18-19',
-                       '19-20', '20-21', '21-22', '22-23', '23-24', '24-25']
-
-BEST_WEIGHTS = {'19-20': 1.0, '20-21': 0.3, '21-22': 0.7,
-                '22-23': 2.0, '23-24': 3.0, '24-25': 3.0}
 
 
 def seasons_before(target):
     idx = ALL_SEASONS_ORDERED.index(target) if target in ALL_SEASONS_ORDERED else -1
     return ALL_SEASONS_ORDERED[:idx] if idx >= 0 else [s for s in ALL_SEASONS_ORDERED if s < target]
-
-
-def assign_season_weight(season, weights=BEST_WEIGHTS):
-    if pd.isnull(season): return 1.0
-    if season < "19-20": return 1.0
-    return weights.get(season, 1.0)
 
 
 def load_data():

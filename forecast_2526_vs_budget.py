@@ -20,16 +20,7 @@ warnings.filterwarnings("ignore")
 
 WORKING_DIR = '/Users/antho/Documents/WPI-MW'
 SALES_FILE  = '25-26 Sales as of 4.9.26.xlsx'
-FORECAST_SEASON = '25-26'
-
-WEIGHTS = {'19-20': 1.0, '20-21': 0.3, '21-22': 0.7,
-           '22-23': 2.0, '23-24': 3.0, '24-25': 3.0}
-
-
-def assign_season_weight(season):
-    if pd.isnull(season): return 1.0
-    if season < '19-20': return 1.0
-    return WEIGHTS.get(season, 1.0)
+from forecast_config import FORECAST_SEASON, WEIGHTS, assign_season_weight  # noqa: F401
 
 
 # ── Load sales actuals ─────────────────────────────────────────────────────────

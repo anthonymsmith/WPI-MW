@@ -13,19 +13,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 WORKING_DIR = '/Users/antho/Documents/WPI-MW'
 INCLUDE_COMPS = True  # match Forecast-v2 setting
 
-EVAL_SEASONS = ['22-23', '23-24', '24-25']
-
-
-def assign_season_weight(season):
-    if pd.isnull(season): return 1.0
-    if season < "19-20": return 1.0
-    if season == "19-20": return 1.0
-    if season == "20-21": return 0.3
-    if season == "21-22": return 0.7
-    if season == "22-23": return 2.0
-    if season == "23-24": return 3.0
-    if season == "24-25": return 3.0
-    return 1.0
+from forecast_config import EVAL_SEASONS, assign_season_weight  # noqa: F401
 
 
 def load_data():

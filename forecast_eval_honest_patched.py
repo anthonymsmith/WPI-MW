@@ -17,10 +17,9 @@ from forecast_2526_comparison import (
     predict_model_a, cap_at_capacity,
 )
 from forecast_artist_adjustment import apply_artist_adjustment
+from forecast_config import EVAL_SEASONS  # noqa: F401
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
-
-EVAL_SEASONS = ["22-23", "23-24", "24-25"]
 
 
 def eval_one_season(merged, em, target_season):
