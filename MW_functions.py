@@ -60,94 +60,6 @@ def load_event_manifest(manifest_file, logger):
     logger.info(f'Events loaded. Execution Time: {_elapsed(start)}')
 
     return event_df
-def add_PnL_data(event_df, Pnl_file, PnLProcessed_file, logger):
-    """Merge event data with QuickBooks P&L export, compute revenue/expense ratios, and write processed P&L to CSV."""
-    start = perf_counter()
-
-    PnL_df = pd.read_excel(Pnl_file,sheet_name='PnLSourceData')
-    logger.debug(f'raw PnL {PnL_df.columns}')
-
-    # Fix QuickBooks names to be more readable
-    PnL_df = PnL_df.rename(columns={
-        'Total 40000 · Direct Public Support': 'EventPublicSupport',
-        'Total 41000 · Endowment Income': 'EventEndowment',
-        '42010 · Corporate Sponsorship': 'CorporateSponsor',
-        'Total 42005 · Concert Sponsorship': 'EventSponsor',
-        'Total 42015 · Concert Tickets': 'EventTickets',
-        'Total 50100 · Advertising': 'EventAdvertising',
-        '50200 · Artistic Fees': 'EventArtistFees',
-        '50500 · Hall/Tech Fees': 'EventVenueFees',
-        '50550 · Hospitality Costs': 'EventHospitality',
-        'G/A': 'EventG/A'})
-    logger.debug(f'PnL shape {PnL_df.shape}')
-    logger.debug(f'PnL {PnL_df.columns}')
-
-    # Merge dataframes
-    logger.debug(f'PnL pre merge: {PnL_df.shape}')
-    logger.debug(f'PnL columns {PnL_df.columns}')
-    logger.debug(f'event_df columns{event_df.columns}')
-    res_df = event_df.merge(PnL_df, how='left', on='EventId').sort_values('EventDate', ascending=False)
-    logger.debug(f'PnL post merge: {PnL_df.shape}')
-
-    # Clean up resulting dataframe, keeping the Event Manifest EventName
-    res_df.drop(['Type', 'EventInstance', 'InstanceId', 'EventName_PnL', 'EventDate_PnL'], axis=1,
-                inplace=True)
-    # We only care about EventNames, not multiple EventInstances, so keep only the first EventName.
-    res_df = res_df.groupby('EventId').first().reset_index()
-    logger.debug(f'Results columns: {res_df.columns}')
-
-    # Convert any numeric strings column values to floats
-    numeric_columns = ['EventCapacity', 'EventPublicSupport', 'CorporateSponsor', 'EventSponsor', 'EventAdvertising', 'EventArtistFees', 'EventVenueFees',
-        'EventHospitality', 'EventG/A', 'EventTickets', 'EventTotalSponsorship', 'EventRevenue', 'EventExpense', 'EventSalesPlan']
-    for col in numeric_columns:
-        res_df[col] = pd.to_numeric(res_df[col], errors='coerce').fillna(0.0)
-
-    # calculate ratios, being careful to avoid division errors
-    res_df.replace([np.inf, -np.inf, np.nan], 0, inplace=True)
-    res_df['EventRev/Expense'] = safe_divide(res_df['EventRevenue'], res_df['EventExpense'])
-    res_df['EventPctSalesPlan'] = safe_divide(res_df['EventTickets'], res_df['EventSalesPlan'])
-
-    #replace with 0 if salesplan is 0. Belt-and-suspenders...
-    #res_df['EventPctSalesPlan'].replace([np.inf, -np.inf,np.nan], 0, inplace=True)
-    res_df['EventPctSalesPlan'] = (res_df['EventPctSalesPlan']
-                                   .replace([np.inf, -np.inf, np.nan], 0)
-    )
-
-    keep_cols = ['EventName',
-                 'EventDate',
-                 'EventVenue',
-                 'EventPublicSupport',
-                 'EventSponsor',
-                 'EventTickets',
-                 'EventAdvertising',
-                 'EventArtistFees',
-                 'EventVenueFees',
-                 'EventHospitality',
-                 'EventG/A',
-                 'EventTotalSponsorship',
-                 'EventRevenue',
-                 'EventExpense',
-                 'EventProfit',
-                 'EventSalesPlan',
-                 'EventRev/Expense',
-                 'EventPctSalesPlan',
-                 'EventCapacity',
-                 'EventId',
-                 'Season',
-                 'EventStatus',
-                 'EventType',
-                 'EventClass',
-                 'EventGenre',
-                 'EventSubGenre']
-
-    res_df = res_df[keep_cols]
-
-    # Save the processed data
-    res_df.to_csv(PnLProcessed_file, index=False)
-
-    logger.info(f'PnL data written to {PnLProcessed_file}. Execution Time: {_elapsed(start)}')
-
-    return event_df
 def repair_salesforce_export(sales_file, logger):
     """Repair extended-ASCII field-boundary corruption in the Salesforce CSV export.
 
@@ -226,7 +138,6 @@ def load_sales_file(sales_file, yearsOfData, logger):
         'Ticket Order: Last Name': 'LastName',
         'Ticket Allocation': 'Allocation',
         'Ticket Price Level: Name': 'TicketType',
-        # 'Quantity' not renamed
         'Effective Item Price': 'ItemPrice',
         'Ticket Order: Order Status': 'OrderStatus',
         'Ticket Order: Street Address': 'Address',
@@ -248,13 +159,9 @@ def load_sales_file(sales_file, yearsOfData, logger):
         'Ticket Order: Donation': 'DonationName',
         'Ticket Order: Payment Transaction ID': 'PaymentTxnId',
         'Venue Name': 'VenueName_sales',
-        # 'Ticketable Event: 18 Digit Event ID' not renamed and deleted
         'Ticketable Event: Ticketable Event ID': 'EventId_sales',
-        # 'Ticketable Event: 18 Digit Event ID' redundant and deleted
-        # 'Ticketable Event: Ticketable Event ID' redundant and deleted
         'Ticket Price Level: Ticket Allocation: Event Instance: Event Instance ID': 'InstanceId_sales',
         'Status': 'TicketStatus',
-        # 'Status' is redundant and deleted
         'Discount Code: Name': 'DiscountCode',
         'Discount Total': 'DiscountTotal',
         'Pre-Discount Total': 'PreDiscountTotal',
@@ -262,12 +169,9 @@ def load_sales_file(sales_file, yearsOfData, logger):
         'Unit Discount Type': 'UnitDiscountType',
         'Ticket Order: Email': 'Email',
         'Contact: Email': 'ContactEmail',
-        # 'Contact: Email' is redundant and deleted
-        'Created Date': 'CreatedDate', # This is really the order modified date.
-        'Entry Date': 'EntryDate', # is often missing, so we'll delete it.
+        'Created Date': 'CreatedDate',  # really the order *modified* date
         'Ticketable Event: Name': 'EventName_sales',
         'Event Instance': 'EventInstance_sales',
-        # Months, Quarters, Years not renamed or used.
     })
 
     # Convert CreatedDate to datetime if it's not already
@@ -436,7 +340,6 @@ def state_and_city_processing(sales_df, logger):
 
     # set aside State and City and clean up
     sales_df['State'] = sales_df['State'].astype(str)
-    sales_df['State-orig'] = sales_df['State']
     logger.debug(sales_df.State.dtypes)
 
     # If State and ZIP are in the same field, which happens a fair amount, parse them out.
@@ -640,14 +543,7 @@ def address_and_ZIP_processing(sales_df, logger):
     # Strip ZIP+4
     sales_df['ZIP'] = sales_df['ZIP'].astype(str).str[:5].str.pad(width=5, side='left', fillchar='0')
 
-    # Clean up bad ZIPs by city
-
-    # Function to clean up ZIP codes for a given city
-    def clean_zip_codes(df, city, zip_mappings):
-        mask = (df['City'] == city) & (df['ZIP'].str.contains('|'.join(zip_mappings.keys())))
-        df.loc[mask, 'ZIP'] = df.loc[mask, 'ZIP'].map(zip_mappings).fillna(df['ZIP'])
-
-    # Consolidated ZIP code mappings
+    # Consolidated ZIP code mappings — fix malformed / miskeyed ZIPs
     zip_mappings = {
         '0162': '01602', r'\(': '01609', r'\)': '01602', '10608': '01608',
         '00880': '01609', "0'720": '01720', "02091": '02891',"01250": '01520',
@@ -781,8 +677,6 @@ def final_processing_and_output(df, output_file, logger, processDonations):
 
     # This deals with that Salesforce overcounts donations made as part of a subscription.
     # Create a boolean mask for 'Subscription' in the EventName
-    #subscription_mask = df['EventName'].str.contains('Subscription')
-    #subscription_mask = df['EventName_sales'].str.contains('subscription', case=False)
     subscription_mask = df['EventName_sales'].fillna('').str.contains('subscription', case=False)
 
     # Get the OrderNumbers with 'Subscription' in the EventName
@@ -817,8 +711,7 @@ def final_processing_and_output(df, output_file, logger, processDonations):
                    'ChorusMember','DuesTxn','Student','Subscriber','PatronStatus',
                    'Choral','Bach','Classical', 'Contemporary', 'Dance',
                     'Standard', 'Headliner', 'Prestige', 'Mission',
-                    'Mechanics Hall', 'JMAC', 'Trinity Lutheran', 'The Hanover Theatre', 'Prior Center', 'Tuckerman Hall', 'First Unitarian','Curtis Hall', 'First Baptist',
-                    #'Washburn', 'None', 'Curtis Hall', 'First Baptist', 'St Johns', 'Razzo Hall', 'Indian Ranch',  'Wesley United', 'Wamsworks', 'Brooks Hall', 'Shapiro Hall', 'Harvard Unitarian', 'St Paul'
+                    'Mechanics Hall', 'JMAC', 'The Hanover Theatre', 'Tuckerman Hall',
     ]
 
     # write results to output file for only output columns.
@@ -1070,9 +963,6 @@ def get_patron_details(df,
         logger.info('Calculating Patron metrics...')
         metrics_df = mod.calculate_patron_metrics(df.copy(), logger)
 
-        # CLV score (not ready for primetime — needs to account for dormant patrons)
-        metrics_df = calculate_CLV_score(metrics_df, logger)
-
         metrics_df['Segment'] = metrics_df.apply(mod.assign_segment, args=(new_threshold, reengaged_threshold), axis=1)
 
         # Prune to one row per patron (most recent transaction address)
@@ -1133,7 +1023,7 @@ def get_patron_details(df,
 
             output_cols = ['AccountName', 'ContactId', 'Segment', 'RFMScore', 'Lifespan', 'LatestSeason', 'RegionAssignment',
                            'Recency (Months)', 'Frequency', 'AYM', 'GrowthScore', 'Regularity', 'Monetary',
-                           'RecencyScore', 'FrequencyScore', 'MonetaryScore', 'CLV_Score',
+                           'RecencyScore', 'FrequencyScore', 'MonetaryScore',
                            'PreferredEventGenre', 'EventGenreTopScore', 'EventGenreStrength', 'EventGenreEntropy',
                            'PreferredEventVenue', 'EventVenueTopScore', 'EventVenueStrength', 'EventVenueEntropy',
                            'PreferredEventClass', 'EventClassTopScore', 'EventClassStrength', 'EventClassEntropy',
@@ -1436,42 +1326,3 @@ def calculate_retention_and_churn(df, logger=None):
 
 
 
-# Here is the corrected version of the provided function:
-
-def calculate_CLV_score(df, logger):
-    """
-    This function calculates CLV scores and ranks based on Recency, Frequency, and Monetary scores.
-
-    Parameters:
-    df (pandas.DataFrame): The DataFrame containing Recency, Frequency, and Monetary columns.
-    churn_rates_df (pandas.DataFrame): (Placeholder) The DataFrame containing churn rates (not used in this implementation).
-    logger (logging.Logger): Logger object for logging information.
-
-    Returns:
-    pandas.DataFrame: The DataFrame with calculated CLV scores and ranks.
-    """
-    # Define the weights for Recency, Frequency, and Monetary
-    weights = {'Recency': 0.2, 'Frequency': 0.3, 'Monetary': 0.5}
-
-    # Calculate CLV Score based on the weighted average
-    df['CLV_Score'] = (weights['Recency'] * df['RecencyScore'] +
-                       weights['Frequency'] * df['FrequencyScore'] +
-                       weights['Monetary'] * df['MonetaryScore'])
-
-    """
-    # Assign CLV rank based on the score thresholds
-    df['CLV_Rank'] = np.select(
-        [
-            df['CLV_Score'] >= 4.5,
-            df['CLV_Score'] >= 3.5,
-            df['CLV_Score'] >= 2.5,
-            df['CLV_Score'] >= 1.5,
-            df['CLV_Score'] < 1.5
-        ],
-        [5,4,3,2,1]
-    )
-    """
-    logger.info(f"CLV score calculation complete")
-    return df
-
-# This corrected version includes fixes such as properly closing the 'df['RecencyScore']' bracket and removing the duplicate 'return df' statement.
