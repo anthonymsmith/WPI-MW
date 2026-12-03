@@ -542,17 +542,27 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
     if f5 is not None:
         fc = fc.merge(f5, on='EventClass', how='left', validate='many_to_one')
 
-    # Base (non-SF) prediction using the existing hierarchy.
-    base = (
-        fc['WA_rep']
-        .combine_first(fc['WA_p'])
-        .combine_first(fc['WA_f1'])
-        .combine_first(fc['WA_f2'])
-        .combine_first(fc['WA_f3'])
-        .combine_first(fc['WA_f3a'])
-        .combine_first(fc['WA_f3b'])
-        .combine_first(fc['WA_f4'])
-    )
+    # Fallback hierarchy driving both the combine_first chain (for the numeric
+    # prediction) and the np.select chain (for the FallbackLevel label).
+    # Order is priority: the first WA_* col with a non-null value wins.
+    # sf_eligible: whether this level participates in the "× SF ratio" variant
+    # when WA_psf/WA_p/WA_f1 are all missing. Primary_SF (WA_psf) and Repeat
+    # (WA_rep) are special-cased before this list; F5 is appended dynamically
+    # when f5 is provided.
+    hierarchy = [
+        ('WA_p',   'Primary (Class+Venue+LoB+SubGenre)', False),
+        ('WA_f1',  'F1 (Class+Venue+SubGenre)',          True),
+        ('WA_f2',  'F2 (Class+Venue+Genre)',             True),
+        ('WA_f3',  'F3 (Class+Venue)',                   True),
+        ('WA_f3a', 'F3a (Class+VenueType+SubGenre)',     False),
+        ('WA_f3b', 'F3b (Class+VenueType)',              False),
+        ('WA_f4',  'F4 (SubGenre)',                      False),
+    ]
+
+    # Base (non-SF) prediction: WA_rep → hierarchy → optional WA_f5.
+    base = fc['WA_rep']
+    for wa_col, _, _ in hierarchy:
+        base = base.combine_first(fc[wa_col])
     if f5 is not None:
         base = base.combine_first(fc['WA_f5'])
 
@@ -567,32 +577,33 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
     base_adj = np.where(apply_ratio, base * fc['Ratio'], base)
     fc['Pred_A'] = np.where(fc['WA_psf'].notna(), fc['WA_psf'], base_adj)
 
-    conditions = [
-        fc['WA_psf'].notna(),
-        fc['WA_rep'].notna(),
-        fc['WA_p'].notna(),
-        apply_ratio & fc['WA_f1'].notna(),
-        apply_ratio & fc['WA_f1'].isna() & fc['WA_f2'].notna(),
-        apply_ratio & fc['WA_f1'].isna() & fc['WA_f2'].isna() & fc['WA_f3'].notna(),
-        fc['WA_f1'].notna(),
-        fc['WA_f1'].isna() & fc['WA_f2'].notna(),
-        fc['WA_f1'].isna() & fc['WA_f2'].isna() & fc['WA_f3'].notna(),
-        fc['WA_f1'].isna() & fc['WA_f2'].isna() & fc['WA_f3'].isna() & fc['WA_f3a'].notna(),
-        fc['WA_f1'].isna() & fc['WA_f2'].isna() & fc['WA_f3'].isna() & fc['WA_f3a'].isna() & fc['WA_f3b'].notna(),
-        fc['WA_f1'].isna() & fc['WA_f2'].isna() & fc['WA_f3'].isna() & fc['WA_f3a'].isna() & fc['WA_f3b'].isna() & fc['WA_f4'].notna(),
-    ]
+    # Build FallbackLevel labels from the hierarchy. Special cases first
+    # (Primary_SF, Repeat); then SF-ratio variants in hierarchy order over
+    # the eligible levels past Primary; then plain variants over all levels
+    # past Primary. np.select is first-wins, so this order matches the
+    # original hand-written chain exactly.
+    conditions = [fc['WA_psf'].notna(), fc['WA_rep'].notna(), fc['WA_p'].notna()]
     choices = ['Primary_SF (Class+Venue+LoB+SubGenre+SF)',
                'Repeat (EventRepeat)',
-               'Primary (Class+Venue+LoB+SubGenre)',
-               'F1 × SF ratio',
-               'F2 × SF ratio',
-               'F3 × SF ratio',
-               'F1 (Class+Venue+SubGenre)',
-               'F2 (Class+Venue+Genre)',
-               'F3 (Class+Venue)',
-               'F3a (Class+VenueType+SubGenre)',
-               'F3b (Class+VenueType)',
-               'F4 (SubGenre)']
+               hierarchy[0][1]]
+
+    tail = hierarchy[1:]
+
+    # SF-ratio variants over eligible tail levels
+    cum_isna = pd.Series(True, index=fc.index)
+    for wa_col, label, sf_eligible in tail:
+        if sf_eligible:
+            conditions.append(apply_ratio & cum_isna & fc[wa_col].notna())
+            choices.append(label.split(' (')[0] + ' × SF ratio')
+        cum_isna = cum_isna & fc[wa_col].isna()
+
+    # Plain variants over all tail levels
+    cum_isna = pd.Series(True, index=fc.index)
+    for wa_col, label, _ in tail:
+        conditions.append(cum_isna & fc[wa_col].notna())
+        choices.append(label)
+        cum_isna = cum_isna & fc[wa_col].isna()
+
     fc['FallbackLevel'] = np.select(conditions, choices, default='F5 (EventClass)')
 
     # PWYW lift — multiplicative boost for pay-what-you-will / free events
