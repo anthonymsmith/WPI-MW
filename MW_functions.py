@@ -466,7 +466,7 @@ def final_processing_and_output(df, output_file, logger, processDonations):
     logger.debug('Subscriber totals before final aggregation: %s', df["Subscriber"].value_counts())
 
     # aggregate individual records to the lowest unique set.
-    # Assumes each order (Order Number, CreatedDate) can contain = multiple Events and quantities
+    # Assumes each order (Order Number, OrderModifiedDate) can contain = multiple Events and quantities
     # Note: including OrderStatus and TicketStatus may be excessive. TODO is to prune that down.
     # groupby by columns. Can't include any columns to keep.
     # IsComp splits mixed comp+paid buckets so max(ItemPrice) can't silently re-price comps.
@@ -499,7 +499,7 @@ def final_processing_and_output(df, output_file, logger, processDonations):
         'Student': 'max'}
 
     # and use latest record for any columns using the 'last' aggregation
-    df = df.sort_values(by=['CreatedDate'])
+    df = df.sort_values(by=['OrderModifiedDate'])
     logger.info(f'starting sales aggregation')
 
 
@@ -552,7 +552,7 @@ def final_processing_and_output(df, output_file, logger, processDonations):
                    'AccountName','AccountId','ContactId',
                    #'FirstName', 'LastName', 'Address', 'City', 'State', 'ZIP', 'ContactEmail', 'Email',
                     'EventName','EventInstance','EventId', 'InstanceId', 'EventDate', 'EventVenue', 'EventCapacity', 'Season',
-                   'Method', 'Origin', 'CreatedDate',
+                   'Method', 'Origin', 'OrderModifiedDate',
                    'OrderNumber', 'TicketStatus', 'OrderStatus', 'Allocation', 'TicketType','OrderSource',
                    'EventStatus', 'EventType', 'EventClass', 'EventGenre', 'EventSubGenre',
                    'Quantity', 'ItemPrice', 'IsComp', 'TicketTotal', 'PriceLevel', 'AmountPaid', 'DonationName', 'DonationAmount',#'Total',
@@ -784,14 +784,14 @@ def get_patron_details(df,
 
         initial_columns = ['AccountName', 'AccountId', 'ContactId', 'EventStatus', 'EventClass', 'EventVenue',
                            'FirstName', 'LastName', 'Address', 'City', 'State', 'ZIP', 'Email',
-                           'Quantity', 'ItemPrice', 'CreatedDate', 'EventDate', 'EventName',
+                           'Quantity', 'ItemPrice', 'OrderModifiedDate', 'EventDate', 'EventName',
                            'PatronStatus', 'Subscriber', 'ChorusMember', 'DuesTxn', 'Season', 'Student',
                            'EventGenre', 'Choral', 'Bach', 'Classical', 'Contemporary', 'Dance',
                            'Headliner', 'Prestige', 'Standard', 'Mission',
                            'Mechanics Hall', 'Tuckerman Hall', 'JMAC', 'The Hanover Theatre',
                            'DiscountCode', 'PreDiscountTotal', 'DiscountTotal']
         df = df[initial_columns]
-        df = df.sort_values(['AccountId', 'CreatedDate'])
+        df = df.sort_values(['AccountId', 'OrderModifiedDate'])
         df = df.rename(columns={'Season': 'LatestSeason'})
 
         key_events = add_key_events(df, logger)
@@ -815,7 +815,7 @@ def get_patron_details(df,
         metrics_df['Segment'] = metrics_df.apply(mod.assign_segment, args=(new_threshold, reengaged_threshold), axis=1)
 
         # Prune to one row per patron (most recent transaction address)
-        df = df.sort_values(by=['CreatedDate'])
+        df = df.sort_values(by=['OrderModifiedDate'])
         last_entry_df = df.drop_duplicates('AccountId', keep='last')
 
         keep_columns = ['AccountName', 'AccountId', 'ContactId', 'FirstName', 'LastName', 'Email', 'Address', 'City', 'State', 'ZIP',

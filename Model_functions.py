@@ -314,7 +314,7 @@ def calculate_patron_metrics(df, logger):
     logger.debug('Subscriber read into Calc: %s', df["Subscriber"].value_counts())
 
     # Convert date columns to datetime
-    date_columns = ['FirstEventDate', 'LatestEventDate', 'PenultimateEventDate', 'SecondEventDate', 'CreatedDate']
+    date_columns = ['FirstEventDate', 'LatestEventDate', 'PenultimateEventDate', 'SecondEventDate', 'OrderModifiedDate']
     for col in date_columns:
         if col in df.columns:
             df[col] = pd.to_datetime(df[col], errors='coerce')
@@ -362,7 +362,7 @@ def calculate_patron_metrics(df, logger):
     df['Monetary'] = pd.to_numeric(df['Quantity'], errors='coerce') * pd.to_numeric(df['ItemPrice'], errors='coerce')
 
     # Create a FiscalYear column
-    df['FiscalYear'] = df['CreatedDate'].apply(lambda x: x.year if x.month > 6 else x.year - 1)
+    df['FiscalYear'] = df['OrderModifiedDate'].apply(lambda x: x.year if x.month > 6 else x.year - 1)
 
     # Aggregate monetary value and event count by Fiscal Year
     yearly_stats = (

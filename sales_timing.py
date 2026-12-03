@@ -11,7 +11,7 @@ Chart 2 — Volume mix + price trajectory:
   unit-price line. One small multiple per comp-intensity group.
   Answers "when do comps go out, and what's happening to paid price?"
 
-Clock: DaysBeforeEvent = EventDate - CreatedDate.
+Clock: DaysBeforeEvent = EventDate - OrderModifiedDate.
 
 Outputs:
   sales_capacity_fill.png
@@ -62,10 +62,10 @@ plt.rcParams.update({
 
 def load():
     df = pd.read_csv("anon_DataMerge.csv",
-                     parse_dates=["CreatedDate", "EventDate"])
+                     parse_dates=["OrderModifiedDate", "EventDate"])
     df = df[df["EventDate"] >= START_DATE]
     df = df[~df["EventVenue"].isin(EXCLUDE_VENUES)]
-    df["DaysBeforeEvent"] = (df["EventDate"] - df["CreatedDate"]).dt.days
+    df["DaysBeforeEvent"] = (df["EventDate"] - df["OrderModifiedDate"]).dt.days
     df = df[(df["DaysBeforeEvent"] >= 0)
             & (df["DaysBeforeEvent"] <= MAX_DAYS_BEFORE)]
     df = df.dropna(subset=["EventClass"])

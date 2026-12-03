@@ -5,23 +5,13 @@ rename to canonical names, the final-state contract filter (drop
 TicketStatus='Deleted' subscription-slot placeholders), and dtype coercion
 for the two date columns the pipeline relies on downstream.
 
-Not yet owned (future work, deliberately deferred to keep this commit a
-pure behavior-preserving extraction):
-  - The subscription-donation dedup in MW_functions.final_processing_and_output
-    (SF duplicates ticket-time donations across every chosen performance;
-    the fix suppresses ~$790k of phantom donation in current data). Would
-    move here cleanly since it operates only on OrderNumber + EventName,
-    both present after the rename.
-  - Rename of CreatedDate → OrderModifiedDate per the canonical schema.
-    Current adapter emits CreatedDate for downstream back-compat; 13
-    references exist across MW_functions, Model_functions, and sales_timing
-    that will update together in a follow-up commit.
-  - validate() against canonical_schema — not called yet because the
-    current emitted shape includes SF-specific sidecar columns
-    (EventDate_sales, EventId_sales, InstanceId_sales, VenueName_sales,
-    EventInstance_sales) that get consumed and dropped by
-    combine_sales_and_events. Wiring validate() requires splitting those
-    out first.
+SF-specific sidecar columns (EventDate_sales, EventId_sales, InstanceId_sales,
+VenueName_sales, EventInstance_sales) are emitted with their _sales suffix
+because combine_sales_and_events merges against the manifest using them as
+left-join keys. The manifest provides the canonical EventId / EventName /
+EventDate / InstanceId / EventInstance / VenueName downstream. Canonical-
+schema validation therefore runs post-merge (see sources.validate_canonical),
+not at adapter exit.
 """
 
 import os
@@ -70,7 +60,7 @@ _SF_TO_CANONICAL = {
     'Unit Discount Type': 'UnitDiscountType',
     'Ticket Order: Email': 'Email',
     'Contact: Email': 'ContactEmail',
-    'Created Date': 'CreatedDate',  # really the order *modified* date
+    'Created Date': 'OrderModifiedDate',  # SF "Created Date" is actually order last-modified
     'Ticketable Event: Name': 'EventName_sales',
     'Event Instance': 'EventInstance_sales',
 }
@@ -155,12 +145,12 @@ def load(sales_file, yearsOfData, logger):
     sales_df = sales_df.rename(columns=_SF_TO_CANONICAL)
 
     # Date dtype conversions the pipeline downstream relies on
-    sales_df['CreatedDate'] = pd.to_datetime(sales_df['CreatedDate'], errors='coerce')
+    sales_df['OrderModifiedDate'] = pd.to_datetime(sales_df['OrderModifiedDate'], errors='coerce')
     sales_df['EventDate_sales'] = pd.to_datetime(sales_df['EventDate_sales'], format='mixed').dt.date
 
     # Prune records older than yearsOfData years
     beginning_date = datetime.now() - timedelta(days=365 * yearsOfData)
-    sales_df = sales_df[sales_df['CreatedDate'] > beginning_date]
+    sales_df = sales_df[sales_df['OrderModifiedDate'] > beginning_date]
 
     # Final-state contract: drop subscription-slot placeholders that have
     # been superseded by the subscriber's chosen-performance rows. See
