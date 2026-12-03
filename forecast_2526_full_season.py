@@ -127,8 +127,39 @@ def write_summary_sheet(ws, summary_df, n_total, actual_total, pred_total):
     ws.sheet_view.showGridLines = False
 
 
+_INT_FMT    = "#,##0"
+_ERR_FMT    = "+#,##0;-#,##0;0"
+_ERRPCT_FMT = "+0.0%;-0.0%;0.0%"
+
+# Column spec for the 'Forecast vs Actuals' sheet.
+# kind: 'date' | 'text' | 'int' | 'err' | 'errpct'
+# total: for 'errpct' cells in the totals row, the (err_col, actual_col) pair
+#        feeding the volume-weighted percentage; 'int'/'err' always sum from
+#        the completed-events subset; 'date'/'text' get no total.
+_BUSINESS_COLS = [
+    {"header": "Date",             "source": "EventDate",     "kind": "date",   "width": 12},
+    {"header": "Event",            "source": "EventName",     "kind": "text",   "width": 44},
+    {"header": "Venue",            "source": "EventVenue",    "kind": "text",   "width": 22},
+    {"header": "Class",            "source": "EventClass",    "kind": "text",   "width": 11},
+    {"header": "Capacity",         "source": "EventCapacity", "kind": "int",    "width": 10, "total": False},
+    {"header": "Status",           "source": "Status",        "kind": "text",   "width": 12},
+    {"header": "Forecast (Total)", "source": "Pred_Adj",      "kind": "int",    "width": 14},
+    {"header": "Actual (Total)",   "source": "Actual",        "kind": "int",    "width": 13},
+    {"header": "Error",            "source": "Error",         "kind": "err",    "width": 10},
+    {"header": "% Error",          "source": "ErrPct",        "kind": "errpct", "width": 10, "total": ("Error",   "Actual")},
+    {"header": "Forecast Paid",    "source": "Pred_Paid",     "kind": "int",    "width": 14},
+    {"header": "Actual Paid",      "source": "Actual_Paid",   "kind": "int",    "width": 12},
+    {"header": "Paid Error",       "source": "PaidErr",       "kind": "err",    "width": 11},
+    {"header": "Paid % Error",     "source": "PaidErrPct",    "kind": "errpct", "width": 12, "total": ("PaidErr", "Actual_Paid")},
+    {"header": "Forecast Comp",    "source": "Pred_Comp",     "kind": "int",    "width": 14},
+    {"header": "Actual Comp",      "source": "Actual_Comp",   "kind": "int",    "width": 12},
+    {"header": "Comp Error",       "source": "CompErr",       "kind": "err",    "width": 11},
+    {"header": "Comp % Error",     "source": "CompErrPct",    "kind": "errpct", "width": 12, "total": ("CompErr", "Actual_Comp")},
+]
+
+
 def write_business_sheet(ws, out):
-    """Forecast vs Actuals — lean business view."""
+    """Forecast vs Actuals — lean business view. Columns driven by _BUSINESS_COLS."""
     df = out.copy()
     df["Error"]      = df["Pred_Adj"]  - df["Actual"]
     df["ErrPct"]     = np.where(df["Actual"] > 0,      df["Error"]     / df["Actual"],      np.nan)
@@ -137,60 +168,42 @@ def write_business_sheet(ws, out):
     df["CompErr"]    = df["Pred_Comp"] - df["Actual_Comp"]
     df["CompErrPct"] = np.where(df["Actual_Comp"] > 0, df["CompErr"]   / df["Actual_Comp"], np.nan)
 
-    headers = ["Date", "Event", "Venue", "Class", "Capacity", "Status",
-               "Forecast (Total)", "Actual (Total)", "Error", "% Error",
-               "Forecast Paid", "Actual Paid", "Paid Error", "Paid % Error",
-               "Forecast Comp", "Actual Comp", "Comp Error", "Comp % Error"]
-    ncols = len(headers)
+    ncols = len(_BUSINESS_COLS)
 
     ws.cell(row=1, column=1, value="Forecast vs. Actual — 2025–26 Season").font = \
         Font(bold=True, size=14, color=NAVY)
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=ncols)
     ws.row_dimensions[1].height = 22
 
-    for c, h in enumerate(headers, start=1):
-        ws.cell(row=3, column=c, value=h)
+    for c, spec in enumerate(_BUSINESS_COLS, start=1):
+        ws.cell(row=3, column=c, value=spec["header"])
     _style_header(ws, 3, ncols)
 
-    int_fmt    = "#,##0"
-    err_fmt    = "+#,##0;-#,##0;0"
-    errpct_fmt = "+0.0%;-0.0%;0.0%"
-
-    def _put_int(row, col, v, fmt=int_fmt):
-        cell = ws.cell(row=row, column=col, value=int(v) if pd.notna(v) else None)
-        cell.number_format = fmt
-        return cell
-
-    def _put_errpct(row, col, v):
-        cell = ws.cell(row=row, column=col, value=v if pd.notna(v) else None)
-        cell.number_format = errpct_fmt
-        if pd.notna(v):
-            fill_color, text_color = _err_palette(v)
-            cell.fill = PatternFill("solid", fgColor=fill_color)
-            cell.font = Font(bold=True, color=text_color, size=11)
+    def _write_cell(row, col, kind, value):
+        """Write one data or totals cell by kind. Returns the cell."""
+        cell = ws.cell(row=row, column=col)
+        if kind == "date":
+            cell.value = value
+            cell.number_format = 'mmm d, yyyy'
+        elif kind == "text":
+            cell.value = value
+        elif kind in ("int", "err"):
+            cell.value = int(value) if pd.notna(value) else None
+            cell.number_format = _INT_FMT if kind == "int" else _ERR_FMT
+        elif kind == "errpct":
+            cell.value = value if pd.notna(value) else None
+            cell.number_format = _ERRPCT_FMT
+            if pd.notna(value):
+                fill_color, text_color = _err_palette(value)
+                cell.fill = PatternFill("solid", fgColor=fill_color)
+                cell.font = Font(bold=True, color=text_color, size=11)
         return cell
 
     first_data_row = 4
     for i, (_, r) in enumerate(df.iterrows()):
         row = first_data_row + i
-        ws.cell(row=row, column=1, value=r["EventDate"]).number_format = 'mmm d, yyyy'
-        ws.cell(row=row, column=2, value=r["EventName"])
-        ws.cell(row=row, column=3, value=r["EventVenue"])
-        ws.cell(row=row, column=4, value=r["EventClass"])
-        _put_int(row, 5,  r["EventCapacity"])
-        ws.cell(row=row, column=6, value=r["Status"])
-        _put_int(row, 7,  r["Pred_Adj"])
-        _put_int(row, 8,  r["Actual"])
-        _put_int(row, 9,  r["Error"],   err_fmt)
-        _put_errpct(row, 10, r["ErrPct"])
-        _put_int(row, 11, r["Pred_Paid"])
-        _put_int(row, 12, r["Actual_Paid"])
-        _put_int(row, 13, r["PaidErr"], err_fmt)
-        _put_errpct(row, 14, r["PaidErrPct"])
-        _put_int(row, 15, r["Pred_Comp"])
-        _put_int(row, 16, r["Actual_Comp"])
-        _put_int(row, 17, r["CompErr"], err_fmt)
-        _put_errpct(row, 18, r["CompErrPct"])
+        for c, spec in enumerate(_BUSINESS_COLS, start=1):
+            _write_cell(row, c, spec["kind"], r[spec["source"]])
 
     last_row = first_data_row + len(df) - 1
     _stripe(ws, first_data_row, last_row, ncols)
@@ -199,40 +212,28 @@ def write_business_sheet(ws, out):
     tr = last_row + 1
     ws.cell(row=tr, column=1, value="Total")
     completed = df[df["Status"] == "Completed"]
-    int_cols = {
-        7:  completed["Pred_Adj"].sum(),    8:  completed["Actual"].sum(),
-        9:  completed["Error"].sum(),
-        11: completed["Pred_Paid"].sum(),   12: completed["Actual_Paid"].sum(),
-        13: completed["PaidErr"].sum(),
-        15: completed["Pred_Comp"].sum(),   16: completed["Actual_Comp"].sum(),
-        17: completed["CompErr"].sum(),
-    }
-    for col, v in int_cols.items():
-        c = ws.cell(row=tr, column=col, value=int(v))
-        c.number_format = err_fmt if col in (9, 13, 17) else int_fmt
-    # Volume-weighted % error for each block
-    def _vol_pct(err_sum, actual_sum):
-        return err_sum / actual_sum if actual_sum else None
-    for col, err_col, act_col in [
-        (10, "Error",   "Actual"),
-        (14, "PaidErr", "Actual_Paid"),
-        (18, "CompErr", "Actual_Comp"),
-    ]:
-        pct = _vol_pct(completed[err_col].sum(), completed[act_col].sum())
-        if pct is not None:
-            c = ws.cell(row=tr, column=col, value=pct)
-            c.number_format = errpct_fmt
+    for c, spec in enumerate(_BUSINESS_COLS, start=1):
+        kind = spec["kind"]
+        if kind in ("int", "err"):
+            if spec.get("total") is False:
+                continue
+            total = completed[spec["source"]].sum()
+            cell = ws.cell(row=tr, column=c, value=int(total))
+            cell.number_format = _ERR_FMT if kind == "err" else _INT_FMT
+        elif kind == "errpct":
+            err_col, act_col = spec["total"]
+            act_sum = completed[act_col].sum()
+            if act_sum:
+                pct = completed[err_col].sum() / act_sum
+                cell = ws.cell(row=tr, column=c, value=pct)
+                cell.number_format = _ERRPCT_FMT
     for c in range(1, ncols + 1):
         cell = ws.cell(row=tr, column=c)
         cell.font = Font(bold=True, color=INK, size=11)
         cell.fill = PatternFill("solid", fgColor=NAVY_LIGHT)
         cell.border = Border(top=Side(border_style="thin", color=NAVY))
 
-    # Column widths
-    _autowidth(ws, [12, 44, 22, 11, 10, 12,
-                    14, 13, 10, 10,
-                    14, 12, 11, 12,
-                    14, 12, 11, 12])
+    _autowidth(ws, [spec["width"] for spec in _BUSINESS_COLS])
     ws.freeze_panes = "C4"
     ws.sheet_view.showGridLines = False
 
