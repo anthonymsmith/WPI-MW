@@ -16,6 +16,7 @@ Date: September, 2024
 
 import pandas as pd
 import numpy as np
+import json
 import os
 import re
 import shutil
@@ -29,6 +30,29 @@ import requests
 from requests.exceptions import RequestException
 
 # Processing functions
+_CITY_CORRECTIONS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'city_corrections.json')
+
+
+def _load_city_corrections(logger):
+    """Load state-keyed city-name regex corrections from the sidecar JSON.
+
+    Returns a dict like {"MA": {pattern: replacement, ...}, ...}. Strips
+    the leading "_comment" key if present. Fails loud on missing file so
+    stage-1 can't silently skip the cleanup step.
+    """
+    try:
+        with open(_CITY_CORRECTIONS_FILE, 'r') as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            f"city_corrections.json not found at {_CITY_CORRECTIONS_FILE}; "
+            "stage-1 city normalization cannot run without it."
+        )
+    data.pop('_comment', None)
+    logger.debug('Loaded city corrections for states: %s', list(data))
+    return data
+
+
 def _elapsed(start):
     """Return elapsed seconds since `start` as a '%.2f' string."""
     return f'{timedelta(seconds=perf_counter() - start).total_seconds():.2f}'
@@ -388,69 +412,9 @@ def state_and_city_processing(sales_df, logger):
     )
     logger.debug(f'Begin cleaning up city names')
 
-    # Define a dictionary for state-specific city name corrections
-    city_corrections_by_state = {
-        "MA": {
-            r'Arlin.*': 'Arlington',
-            r'Attl.*': 'Attleboro',
-            r'Ashkand': 'Ashland',
-            r'Aburn': 'Auburn',
-            r'.*barre.*': 'Barre',
-            r'.*lmont': 'Belmont',
-            r'Bylston|Boylson|Biylston': 'Boylston',
-            r'Baldwinville': 'Baldwinville',
-            r'Charlt.*': 'Charlton',
-            r'Chelms.*': 'Chelmsford',
-            r'ouglas': 'Douglas',
-            r'Fithburg': 'Fitchburg',
-            r'Fisk.*': 'Fiskdale',
-            r'Framingham|Framngham': 'Framingham',
-            r'Gardiner': 'Gardner',
-            r'Hold.*': 'Holden',
-            r'Hopkin.*': 'Hopkinton',
-            r'aster|ancaster': 'Lancaster',
-            r'Lanesboro': 'Lanesborough',
-            r'East Longmeadow': 'E Longmeadow',
-            r'Flirence': 'Florence',
-            r'Foxboro': 'Foxborough',
-            r'Hub.*': 'Hubbardston',
-            r'Jeffer.*': 'Jefferson',
-            r'JP': 'Jamaica Plain',
-            r'Leomin.*': 'Leominster',
-            r'Lunenberg': 'Lunenburg',
-            r'Middleboro': 'Middleborough',
-            r'Marl.*': 'Marlborough',
-            r'Natix': 'Natick',
-            r'Newton U.*': 'Newton Upper Falls',
-            r'Newton H.*': 'Newton Highlands',
-            r'Northboro.*|01532': 'Northborough',
-            r'Northbr.*': 'Northbridge',
-            r'Princet.*': 'Princeton',
-            r'1543|Rutalnd': 'Rutland',
-            r'Sherb.*': 'Sherborn',
-            r'Southboro.*': 'Southborough',
-            r'Shre.*': 'Shrewsbury',
-            r'Stow.*': 'Stow',
-            r'Sturb.*': 'Sturbridge',
-            r'Surtton|Suttom': 'Sutton',
-            r'Uuton': 'Upton',
-            r'^West.*bo.*': 'Westborough',
-            r'Westfield': 'Westfield',
-            r'.*insville': 'Whitinsville',
-            r'^Wor.*': 'Worcester'
-        },
-        "CT": {
-            r'Haddam.*': 'E Haddam',
-            r'Grosvenordale.*': 'N Grosvenordale',
-            r'Pomfret.*': 'Pomfret',
-            r'Claymont': 'Claymont',
-            r'Storrs': 'Storrs'
-        },
-        "NY": {
-            r'Brokln|Brookj|Broook|Brooklyn.*': 'Brooklyn',
-            r'Ny.*': 'New York City'
-        }
-    }
+    # State-specific city-name regex corrections live in city_corrections.json
+    # next to this module. Add new typo patterns there without touching code.
+    city_corrections_by_state = _load_city_corrections(logger)
 
     # Function to correct city names
     def correct_city(city, corrections):
