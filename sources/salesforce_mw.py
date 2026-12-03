@@ -162,6 +162,33 @@ def load(sales_file, yearsOfData, logger):
         f'{before - len(sales_df):,}',
     )
 
+    # Final-state contract (continued): SF duplicates ticket-time donations
+    # across every chosen performance in a subscription order (~7× inflation,
+    # ~$790k of phantom donation without the fix on current MW data). Keep the
+    # amount on the Subscription row and zero it on the chosen-performance
+    # rows in the same order. The donation is still fully recorded once per
+    # subscribing patron, but downstream totals don't double-count.
+    sales_df = _dedupe_subscription_donations(sales_df, logger)
+
     elapsed = perf_counter() - start
     logger.info(f'[salesforce_mw] Sales loaded. Execution Time: {elapsed:.2f}')
+    return sales_df
+
+
+def _dedupe_subscription_donations(sales_df, logger):
+    """Zero DonationAmount on non-Subscription rows in subscription orders.
+
+    See `load` for the rationale. Idempotent: a second pass finds no
+    non-Subscription rows with a non-zero DonationAmount, so does nothing.
+    """
+    sub_mask = sales_df['EventName_sales'].fillna('').str.contains('subscription', case=False)
+    sub_orders = sales_df.loc[sub_mask, 'OrderNumber'].unique()
+    order_mask = sales_df['OrderNumber'].fillna('').isin(sub_orders)
+    indices_to_zero = sales_df.loc[order_mask & ~sub_mask].index
+    n_zeroed = int((sales_df.loc[indices_to_zero, 'DonationAmount'].fillna(0) != 0).sum())
+    sales_df.loc[indices_to_zero, 'DonationAmount'] = 0
+    logger.info(
+        'Subscription-donation dedup: %s subscription orders, %s rows zeroed',
+        f'{len(sub_orders):,}', f'{n_zeroed:,}',
+    )
     return sales_df

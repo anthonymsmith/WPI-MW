@@ -524,27 +524,12 @@ def final_processing_and_output(df, output_file, logger, processDonations):
     logger.debug(df[df['EventName_sales'].isna()])
     logger.debug(df.shape)
 
-    # This deals with that Salesforce overcounts donations made as part of a subscription.
-    # Create a boolean mask for 'Subscription' in the EventName
-    subscription_mask = df['EventName_sales'].fillna('').str.contains('subscription', case=False)
-
-    # Get the OrderNumbers with 'Subscription' in the EventName
-    subscription_orders = df.loc[subscription_mask, 'OrderNumber'].unique()
-
-    # Create a boolean mask for OrderNumber in subscription_orders
-    #order_mask = df['OrderNumber'].isin(subscription_orders)
-    order_mask = df['OrderNumber'].fillna('').isin(subscription_orders)
-
-    # Get the indices of records with OrderNumber in subscription_orders and without 'Subscription' in EventName
-    indices_to_zero = df.loc[order_mask & ~subscription_mask].index
-
-    # Set DonationAmount to 0 for those records
-    df.loc[indices_to_zero, 'DonationAmount'] = 0
-    logger.debug(f'Donation handling complete.')
-    logger.debug(f'raw columns: {df.columns}')
-
-    # Need to Calculate discount amounts based on ItemPrice and PriceLevel. Can't trust Salesforce numbers.
-    #df['NetTxn'] = df['TicketTotal'] + df['DonationAmount']
+    # Subscription-donation dedup now runs in the source adapter
+    # (sources/salesforce_mw.py) under the final-state contract — SF
+    # duplicates each ticket-time donation across every chosen performance
+    # in a subscription order (~7× inflation). The fix zeros DonationAmount
+    # on the non-Subscription rows and keeps the amount on the Subscription
+    # row only.
 
     # Strip to final set up columns for transaction file output.
     # We're dropping patron attribute information from the transaction file, but keeping them for patron details.
