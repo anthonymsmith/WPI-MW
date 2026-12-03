@@ -490,6 +490,7 @@ def final_processing_and_output(df, output_file, logger, processDonations):
         'PriceLevel': 'max',
         'DonationAmount': 'max',
         'Total': 'sum',
+        'TicketTotal': 'sum',   # line-level TicketTotal (from adapter) → group sum
         'DiscountTotal': 'sum',
         'PreDiscountTotal': 'sum',
         'UnitDiscount': 'sum',
@@ -517,8 +518,8 @@ def final_processing_and_output(df, output_file, logger, processDonations):
 
     logger.debug(df.shape)
 
-    # Now calculate totals
-    df['TicketTotal'] = df['ItemPrice'] * df['Quantity']
+    # TicketTotal is now computed on the vendor side (sources/*.load) as
+    # ItemPrice × Quantity at the line level; agg_dict above sums it here.
 
     logger.debug(df[df['EventId_sales'].isna()].groupby('EventId_sales').count())
     logger.debug(df[df['EventName_sales'].isna()])

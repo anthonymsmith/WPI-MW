@@ -170,6 +170,16 @@ def load(sales_file, yearsOfData, logger):
     # subscribing patron, but downstream totals don't double-count.
     sales_df = _dedupe_subscription_donations(sales_df, logger)
 
+    # Canonical TicketTotal = ItemPrice × Quantity, computed on the vendor
+    # side so every adapter emits line-level revenue. Downstream aggregation
+    # sums it; no need to recompute post-groupby. Coerce the two inputs to
+    # numeric first so SF rows with blank ItemPrice/Quantity don't propagate
+    # NaN into TicketTotal (final-state contract: canonical TicketTotal is
+    # required non-null per canonical_schema).
+    sales_df['ItemPrice'] = pd.to_numeric(sales_df['ItemPrice'], errors='coerce').fillna(0)
+    sales_df['Quantity'] = pd.to_numeric(sales_df['Quantity'], errors='coerce').fillna(0)
+    sales_df['TicketTotal'] = sales_df['ItemPrice'] * sales_df['Quantity']
+
     elapsed = perf_counter() - start
     logger.info(f'[salesforce_mw] Sales loaded. Execution Time: {elapsed:.2f}')
     return sales_df
