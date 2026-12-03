@@ -321,36 +321,29 @@ def build_hierarchy_models(filtered):
     def _has_recurring(g):
         return int((g.groupby('EventName')['Season'].nunique() >= 2).any())
 
-    primary = (
-        ea.groupby(['EventClass', 'EventVenue', 'EventLoB', 'EventSubGenre'], group_keys=False)
-        .apply(lambda g: pd.Series({
-            'WA_p_raw': wg_avg(g),
-            'N_p': len(g),
-            'HasRecurring_p': _has_recurring(g),
-        })).reset_index()
-    )
-    f1 = (
-        ea.groupby(['EventClass', 'EventVenue', 'EventSubGenre'], group_keys=False)
-        .apply(lambda g: pd.Series({
-            'WA_f1_raw': wg_avg(g),
-            'N_f1': len(g),
-            'HasRecurring_f1': _has_recurring(g),
-        })).reset_index()
-    )
-    f2 = (
-        ea.groupby(['EventClass', 'EventVenue', 'EventGenre'], group_keys=False)
-        .apply(lambda g: pd.Series({
-            'WA_f2_raw': wg_avg(g),
-            'N_f2': len(g),
-        })).reset_index()
-    )
-    f3 = (
-        ea.groupby(['EventClass', 'EventVenue'], group_keys=False)
-        .apply(lambda g: pd.Series({
-            'WA_f3_raw': wg_avg(g),
-            'N_f3': len(g),
-        })).reset_index()
-    )
+    def _raw_bucket(key_cols, label, has_recurring=False):
+        """Groupby + weighted avg + N + optional HasRecurring flag.
+
+        Returns a frame with columns: key_cols + WA_<label>_raw + N_<label>
+        (+ HasRecurring_<label> if requested). The `_raw` suffix signals
+        this is the empirical mean before Bayesian shrinkage.
+        """
+        def _apply(g):
+            out = {f'WA_{label}_raw': wg_avg(g), f'N_{label}': len(g)}
+            if has_recurring:
+                out[f'HasRecurring_{label}'] = _has_recurring(g)
+            return pd.Series(out)
+        return (
+            ea.groupby(key_cols, group_keys=False)
+            .apply(_apply).reset_index()
+        )
+
+    primary = _raw_bucket(['EventClass', 'EventVenue', 'EventLoB', 'EventSubGenre'],
+                          'p', has_recurring=True)
+    f1 = _raw_bucket(['EventClass', 'EventVenue', 'EventSubGenre'],
+                     'f1', has_recurring=True)
+    f2 = _raw_bucket(['EventClass', 'EventVenue', 'EventGenre'], 'f2')
+    f3 = _raw_bucket(['EventClass', 'EventVenue'], 'f3')
 
     # Venue-type pooled fallbacks — slotted between F3 and F4.
     # F3a: (Class, VenueType, SubGenre) — keeps genre specificity, pools venues
@@ -391,62 +384,58 @@ def build_hierarchy_models(filtered):
     else:
         f3 = f3.rename(columns={'WA_f3_raw': 'WA_f3'}).drop(columns=['N_f3'])
 
-    # F2 shrinkage toward (already-shrunk) F3. Same motivation as F3 shrinkage:
-    # F2 averages across subgenres at a venue, so thin buckets (Catherine Russell
-    # at JMAC: one Jazz event) are noisy estimators. Pull toward the venue's
-    # all-genre mean. Symmetric — thin-venue Jazz/Chamber buckets tend to sit
-    # below the venue pool.
-    f2 = f2.merge(
-        f3[['EventClass', 'EventVenue', 'WA_f3']],
-        on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
-    f2['WA_f2_shrunk'] = (
-        (f2['N_f2'] * f2['WA_f2_raw'] + SHRINKAGE_K * f2['WA_f3'])
-        / (f2['N_f2'] + SHRINKAGE_K)
-    )
-    f2['WA_f2'] = f2['WA_f2_shrunk'].fillna(f2['WA_f2_raw'])
-    f2 = f2.drop(columns=['WA_f2_raw', 'WA_f2_shrunk', 'N_f2', 'WA_f3'])
+    def _shrink_toward(df, parent_df, parent_key, label, parent_label,
+                       asymmetric=False, shrinkage_k=SHRINKAGE_K):
+        """Bayesian-blend WA_<label>_raw toward WA_<parent_label>.
 
-    # Empirical Bayes shrinkage: thin Primary / F1 buckets get pulled toward
-    # their (Class, Venue) fallback mean. Thick buckets stay near their
-    # observed average.
-    primary = primary.merge(
-        f3[['EventClass', 'EventVenue', 'WA_f3']],
-        on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
-    primary['WA_p_shrunk'] = (
-        (primary['N_p'] * primary['WA_p_raw'] + SHRINKAGE_K * primary['WA_f3'])
-        / (primary['N_p'] + SHRINKAGE_K)
-    )
-    # Asymmetric + recurring-series exemption: only pull toward fallback when
-    # the raw mean exceeds the fallback AND the bucket has no recurring series.
-    # Leaves both genuinely-low thin buckets (e.g. niche recitals) and
-    # legitimately-high repeat series (e.g. Handel Messiah) alone.
-    primary['WA_p'] = np.where(
-        (primary['WA_p_raw'] > primary['WA_f3']) & (primary['HasRecurring_p'] == 0),
-        primary['WA_p_shrunk'],
-        primary['WA_p_raw'],
-    )
-    primary['WA_p'] = primary['WA_p'].fillna(primary['WA_p_raw'])
-    primary = primary.drop(columns=['WA_p_raw', 'WA_p_shrunk', 'N_p', 'WA_f3',
-                                      'HasRecurring_p'])
+        Symmetric (default): always blend thin buckets toward the parent mean.
+        Asymmetric: only blend when the raw mean exceeds the parent AND the
+        bucket has no recurring series (HasRecurring_<label>=0). Leaves
+        genuinely-low thin buckets and legitimately-high repeat series alone.
 
-    # F1 shrinkage uses F3 (Class, Venue) as anchor, matching Primary above —
-    # not the natural F2 parent. F3 is the stable pool with the most data;
-    # routing through the (already-shrunk) F2 would compound uncertainty.
-    f1 = f1.merge(
-        f3[['EventClass', 'EventVenue', 'WA_f3']],
-        on=['EventClass', 'EventVenue'], how='left', validate='many_to_one')
-    f1['WA_f1_shrunk'] = (
-        (f1['N_f1'] * f1['WA_f1_raw'] + SHRINKAGE_K * f1['WA_f3'])
-        / (f1['N_f1'] + SHRINKAGE_K)
-    )
-    f1['WA_f1'] = np.where(
-        (f1['WA_f1_raw'] > f1['WA_f3']) & (f1['HasRecurring_f1'] == 0),
-        f1['WA_f1_shrunk'],
-        f1['WA_f1_raw'],
-    )
-    f1['WA_f1'] = f1['WA_f1'].fillna(f1['WA_f1_raw'])
-    f1 = f1.drop(columns=['WA_f1_raw', 'WA_f1_shrunk', 'N_f1', 'WA_f3',
-                            'HasRecurring_f1'])
+        After shrinking, drops the intermediate columns so `df` carries
+        WA_<label> cleanly for downstream merges.
+        """
+        parent_col = f'WA_{parent_label}'
+        raw_col    = f'WA_{label}_raw'
+        n_col      = f'N_{label}'
+        shrunk_col = f'WA_{label}_shrunk'
+        final_col  = f'WA_{label}'
+        out = df.merge(parent_df[parent_key + [parent_col]],
+                       on=parent_key, how='left', validate='many_to_one')
+        out[shrunk_col] = (
+            (out[n_col] * out[raw_col] + shrinkage_k * out[parent_col])
+            / (out[n_col] + shrinkage_k)
+        )
+        if asymmetric:
+            recur_col = f'HasRecurring_{label}'
+            out[final_col] = np.where(
+                (out[raw_col] > out[parent_col]) & (out[recur_col] == 0),
+                out[shrunk_col],
+                out[raw_col],
+            )
+        else:
+            out[final_col] = out[shrunk_col]
+        out[final_col] = out[final_col].fillna(out[raw_col])
+        drop_cols = [raw_col, shrunk_col, n_col, parent_col]
+        if asymmetric:
+            drop_cols.append(f'HasRecurring_{label}')
+        return out.drop(columns=drop_cols)
+
+    # F2 shrinkage toward (already-shrunk) F3. Thin buckets like Catherine
+    # Russell at JMAC (one Jazz event) sit below the venue pool; shrink
+    # symmetrically toward the all-genre venue mean.
+    f2 = _shrink_toward(f2, f3, parent_key=['EventClass', 'EventVenue'],
+                        label='f2', parent_label='f3')
+
+    # Primary + F1 shrinkage toward F3 (Class, Venue) — not their natural F2
+    # parent. F3 is the stable pool with the most data; routing through
+    # already-shrunk F2 would compound uncertainty. Asymmetric with
+    # HasRecurring exemption so real repeat series (Messiah) aren't pulled.
+    primary = _shrink_toward(primary, f3, parent_key=['EventClass', 'EventVenue'],
+                             label='p', parent_label='f3', asymmetric=True)
+    f1 = _shrink_toward(f1, f3, parent_key=['EventClass', 'EventVenue'],
+                        label='f1', parent_label='f3', asymmetric=True)
 
     f4 = (
         ea.groupby(['EventSubGenre'], group_keys=False)
