@@ -25,6 +25,7 @@ from datetime import datetime, timedelta
 from time import perf_counter
 import hashlib
 import xml.etree.ElementTree as ET
+import sources
 import matplotlib.pyplot as plt
 import requests
 from requests.exceptions import RequestException
@@ -84,140 +85,24 @@ def load_event_manifest(manifest_file, logger):
     logger.info(f'Events loaded. Execution Time: {_elapsed(start)}')
 
     return event_df
-def repair_salesforce_export(sales_file, logger):
-    """Repair extended-ASCII field-boundary corruption in the Salesforce CSV export.
-
-    The SF export occasionally collapses `<char>","` (closing quote + comma +
-    opening quote between two quoted fields) into a single non-ASCII byte
-    followed by `"`, eating the field separator. The CSV parser then shifts
-    all subsequent columns on the row and downstream filters drop the record.
-
-    Fix: at every position where a non-ASCII byte is followed by `"` and the
-    next byte is NOT a separator (`,`, `\\r`, `\\n`, or EOF), insert `,"` after
-    the `"`. The mangled character itself stays lost (a single byte is gone)
-    but the transaction row is preserved.
-
-    Idempotent — a clean file has no breaks and the call is a no-op. First
-    repair writes a `.bak` alongside the source; subsequent repairs on fresh
-    exports do not overwrite the existing backup.
-    """
-    if not os.path.exists(sales_file):
-        logger.warning(f'{sales_file} not found; skipping SF export repair')
-        return
-
-    with open(sales_file, 'rb') as f:
-        data = f.read()
-
-    seps = {ord(','), ord('\r'), ord('\n')}
-    quote = ord('"')
-    breaks = []
-    for i in range(len(data) - 2):
-        if data[i] < 0x80:
-            continue
-        if data[i + 1] != quote:
-            continue
-        if data[i + 2] in seps:
-            continue
-        breaks.append(i)
-
-    if not breaks:
-        logger.debug(f'No extended-ASCII field-boundary breaks in {sales_file}')
-        return
-
-    pieces = []
-    last = 0
-    for pos in breaks:
-        pieces.append(data[last:pos + 2])
-        pieces.append(b',"')
-        last = pos + 2
-    pieces.append(data[last:])
-    fixed = b''.join(pieces)
-
-    bak = sales_file + '.bak'
-    if not os.path.exists(bak):
-        shutil.copy2(sales_file, bak)
-        logger.info(f'Pre-repair backup written: {bak}')
-
-    with open(sales_file, 'wb') as f:
-        f.write(fixed)
-    logger.info(f'Repaired {len(breaks)} extended-ASCII field-boundary breaks in {sales_file}')
-
-
 def load_sales_file(sales_file, yearsOfData, logger):
-    """Load Salesforce sales CSV, rename columns to readable names, and prune records older than yearsOfData years."""
-    start = perf_counter()
+    """Back-compat shim. Delegates to sources.salesforce_mw.load.
 
-    repair_salesforce_export(sales_file, logger)
-
-    # load sales file and fix column names
-    sales_df = pd.read_csv(sales_file, encoding= 'latin1', low_memory=False)
-    logger.debug(f'Raw sales file: {sales_df.shape}')
-    logger.debug(f'Raw sales file:/n{sales_df.columns}')
-
-    # Rename Salesforce column names to be more readable.
-    sales_df = sales_df.rename(columns={
-        'Ticket Order': 'OrderNumber',
-        'Ticket Order Item': 'OrderItem',
-        'Ticket Order: First Name': 'FirstName',
-        'Ticket Order: Last Name': 'LastName',
-        'Ticket Allocation': 'Allocation',
-        'Ticket Price Level: Name': 'TicketType',
-        'Effective Item Price': 'ItemPrice',
-        'Ticket Order: Order Status': 'OrderStatus',
-        'Ticket Order: Street Address': 'Address',
-        'Ticket Order: City': 'City',
-        'Ticket Order: State': 'State',
-        'Ticket Order: Postal Code': 'ZIP',
-        'Ticket Order: Amount Paid': 'AmountPaid',
-        'Ticket Order: Delivery Method': 'Method',
-        'Ticket Order: Order Origin': 'Origin',
-        'Ticket Order: Order Total': 'Total',
-        'Ticket Order: Payment Method': 'PaymentMethod',
-        'Contact: Contact ID': 'ContactId',
-        'Contact: Account Name: Account Name': 'AccountName',
-        'Ticket Order: Order Source': 'OrderSource',
-        'Ticket Price Level: Price': 'PriceLevel',
-        'Ticket Order: Created Date': 'OrderCreatedDate',
-        'Event Instance: Date': 'EventDate_sales',
-        'Ticket Order: Donation Amount': 'DonationAmount',
-        'Ticket Order: Donation': 'DonationName',
-        'Ticket Order: Payment Transaction ID': 'PaymentTxnId',
-        'Venue Name': 'VenueName_sales',
-        'Ticketable Event: Ticketable Event ID': 'EventId_sales',
-        'Ticket Price Level: Ticket Allocation: Event Instance: Event Instance ID': 'InstanceId_sales',
-        'Status': 'TicketStatus',
-        'Discount Code: Name': 'DiscountCode',
-        'Discount Total': 'DiscountTotal',
-        'Pre-Discount Total': 'PreDiscountTotal',
-        'Unit Discount Amount': 'UnitDiscount',
-        'Unit Discount Type': 'UnitDiscountType',
-        'Ticket Order: Email': 'Email',
-        'Contact: Email': 'ContactEmail',
-        'Created Date': 'CreatedDate',  # really the order *modified* date
-        'Ticketable Event: Name': 'EventName_sales',
-        'Event Instance': 'EventInstance_sales',
-    })
-
-    # Convert CreatedDate to datetime if it's not already
-    sales_df['CreatedDate'] = pd.to_datetime(sales_df['CreatedDate'].copy(), errors='coerce')
-
-    # Calculate earliest date to keep and prune earlier rows
-    beginning_date = datetime.now() - timedelta(days=365*yearsOfData)
-    sales_df = sales_df[sales_df['CreatedDate'] > beginning_date]
-
-    logger.info(f'Sales loaded. Execution Time: {_elapsed(start)}')
-
-    logger.debug(sales_df.shape)
-    return sales_df
+    Preserved so compare_cutoffs.py and other analysis scripts that call
+    `mw.load_sales_file(...)` keep working without edits. New code should
+    use `sources.load('salesforce_mw', ...)` or `sources.salesforce_mw.load(...)`
+    directly. See canonical_schema.py for the adapter contract.
+    """
+    return sources.salesforce_mw.load(sales_file, yearsOfData, logger)
 def sales_initial_prep(df, logger):
-    """Remove deleted tickets, fill missing values, generate SHA-256 AccountIds, and drop test events."""
+    """Fill missing values, generate SHA-256 AccountIds, and drop test events.
+
+    Assumes the source adapter has already (a) applied the final-state
+    contract (no superseded/Deleted rows) and (b) coerced EventDate_sales
+    to a date. See canonical_schema.py.
+    """
     start = perf_counter()
     df = df.copy()
-
-    df['EventDate_sales'] = pd.to_datetime(df['EventDate_sales'], format='mixed').dt.date
-
-    # Remove deleted tickets (placeholders for subscriptions or cancelled orders)
-    df = df[df['TicketStatus'] != 'Deleted']
 
     # AccountName steps done at transaction-level because we need a name to generate AccountId.
     df['AccountName'] = df['AccountName'].fillna('Walk Up Sales')
