@@ -130,6 +130,9 @@ def main(manifest_file, sales_file, regions_file, output_file):
                                                   event_df,
                                                   logger)
 
+        # Audit merged frame against the canonical schema (warns-only, non-gating)
+        sources.validate_canonical(sales_events_df, source=source, logger=logger)
+
         # Determine event counts for genres, classes, and venues
         #sales_events_df = mw.genre_counts(sales_events_df, logger)
         sales_events_df = mw.event_counts(sales_events_df, logger, event_column='EventGenre')  # Count genres
