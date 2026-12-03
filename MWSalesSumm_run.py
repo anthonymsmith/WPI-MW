@@ -17,6 +17,7 @@ Date: September, 2024
 Usage:
     .venv1/bin/python MWSalesSumm_run.py [--anonymize] [--log-level DEBUG]
                                          [--data-dir /path] [--sales-file name.csv]
+                                         [--source salesforce_mw]
 """
 import argparse
 import logging
@@ -26,9 +27,11 @@ from datetime import timedelta
 from time import perf_counter
 
 import MW_functions as mw
+import sources
 
 DEFAULT_DATA_DIR = '/Users/antho/Documents/WPI-MW'
 DEFAULT_SALES_FILE = 'SalesforceLatest.csv'
+DEFAULT_SOURCE = 'salesforce_mw'
 
 
 def _parse_args(argv=None):
@@ -38,7 +41,11 @@ def _parse_args(argv=None):
     p.add_argument('--data-dir', default=DEFAULT_DATA_DIR,
                    help=f'Working directory (default: {DEFAULT_DATA_DIR})')
     p.add_argument('--sales-file', default=DEFAULT_SALES_FILE,
-                   help=f'Raw Salesforce export CSV (default: {DEFAULT_SALES_FILE})')
+                   help=f'Ticket export filename (default: {DEFAULT_SALES_FILE})')
+    p.add_argument('--source', default=DEFAULT_SOURCE,
+                   choices=sources.available_sources(),
+                   help=f'Ticketing-system adapter to use (default: {DEFAULT_SOURCE}). '
+                        f'See sources/ for available adapters.')
     p.add_argument('--anonymize', action='store_true',
                    help='Use anonymized dataset (skip identity + geo processing)')
     p.add_argument('--log-level', default='INFO',
@@ -51,6 +58,7 @@ args = _parse_args()
 data_dir = args.data_dir
 anonymized = args.anonymize
 sales_file = args.sales_file
+source = args.source
 numeric_level = getattr(logging, args.log_level.upper())
 
 os.chdir(data_dir)
@@ -94,7 +102,7 @@ reengaged_threshold = 2.5    # years since previous event for "Returning"
 
 logger.info('Input files:  %s, %s, %s', manifest_file, sales_file, regions_file)
 logger.info('Output file:  %s', output_file)
-logger.info('Mode: %s', 'anonymized' if anonymized else 'full')
+logger.info('Mode: %s  Source: %s', 'anonymized' if anonymized else 'full', source)
 
 
 def main(manifest_file, sales_file, regions_file, output_file):
@@ -104,9 +112,11 @@ def main(manifest_file, sales_file, regions_file, output_file):
 
         event_df = mw.load_event_manifest(manifest_file, logger)
 
-        sales_df = mw.load_sales_file(sales_file, yearsOfData, logger)
+        # Source adapter converts a vendor ticket export to the canonical schema
+        # (see canonical_schema.py). Default source is salesforce_mw.
+        sales_df = sources.load(source, sales_file, yearsOfData, logger)
 
-        # Initial cleanup of Salesforce data
+        # Source-agnostic initial cleanup (AccountId hash, test-event filter, NA fills)
         sales_df = mw.sales_initial_prep(sales_df, logger)
 
         # Determine venue and intial segments
