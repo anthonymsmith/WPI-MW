@@ -23,6 +23,13 @@ WORKING_DIR = _os.environ.get('MW_WORKING_DIR', '/Users/antho/Documents/WPI-MW')
 # False: paid only (TicketTotal > 0). Flip here, every consumer picks it up.
 INCLUDE_COMPS = True
 
+# ─── Shared Bayesian-shrinkage K for PWYW and Side lifts ─────────────────
+# Both lifts shrink the empirical geometric-mean ratio toward 1.0 using the
+# Beta-style update: lift = (n * empirical + K * 1.0) / (n + K). With K=3,
+# a sample of n=3 observations gives 50/50 blend. Used by build_lift in
+# forecast_2526_comparison.
+LIFT_SHRINKAGE_K = 3.0
+
 # ─── Season weights for training ──────────────────────────────────────────
 # Empirical Bayes shrinkage tuned on pre-pandemic + recovery seasons.
 # forecast_weight_optim.py can override this by passing a custom weights

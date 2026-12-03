@@ -17,7 +17,7 @@ from forecast_artist_adjustment import apply_artist_adjustment, print_adjustment
 # import WEIGHTS, …` imports keep working.
 from forecast_config import (
     WEIGHTS, FORECAST_SEASON, assign_season_weight,
-    WORKING_DIR, INCLUDE_COMPS,
+    WORKING_DIR, INCLUDE_COMPS, LIFT_SHRINKAGE_K,
 )  # noqa: F401
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -142,55 +142,78 @@ def get_training_df(merged, training_seasons):
     return filtered
 
 
-def build_pwyw_lift(merged, training_seasons, repeat_model, primary_sf, sf_ratio,
-                    primary, f1, f2, f3, f3a, f3b, f4, f5):
-    """Multiplicative PWYW lift: geometric mean of (actual / paid-bucket-pred)
-    across completed PWYW events in training_seasons. Floored at 1.0 so PWYW
-    is never predicted to draw less than a paid comp would.
+def _build_lift(merged, training_seasons, hierarchy_args,
+                *, mask_fn, extra_group_cols=(), floor=None,
+                K=LIFT_SHRINKAGE_K):
+    """Shared implementation for the PWYW and Side multiplicative lifts.
+
+    Both lifts follow the same recipe: filter training rows by a predicate,
+    aggregate to per-event actuals, predict with the bucket hierarchy (no
+    lift), compute the geometric mean of actual/predicted, then Bayesian-
+    shrink toward 1.0. PWYW floors at 1.0 (never predict free < paid);
+    Side has no floor (side events may legitimately draw < their bucket
+    prior).
+
+    hierarchy_args is the positional tuple
+    (repeat_model, primary_sf, sf_ratio, primary, f1, f2, f3, f3a, f3b, f4, f5)
+    passed through to predict_model_a.
 
     Returns (lift, samples_df) — samples_df holds per-event ratios for logging.
     """
-    if 'Pricing' not in merged.columns:
-        return 1.0, pd.DataFrame()
-    pwyw = merged[
+    subset = merged[
         (merged['Season'].isin(training_seasons)) &
         (merged['EventType'] == 'Live') &
         (merged['EventStatus'] == 'Complete') &
         (merged['TicketStatus'] == 'Active') &
-        (merged['Pricing'].astype(str).str.upper() == 'PWYW') &
+        mask_fn(merged) &
         (merged['Quantity'] > 0 if INCLUDE_COMPS else merged['TicketTotal'] > 0)
     ]
-    if pwyw.empty:
+    if subset.empty:
         return 1.0, pd.DataFrame()
     gb = ['EventId', 'EventName', 'EventClass', 'EventVenue',
           'EventGenre', 'EventLoB', 'EventSubGenre', 'EventRepeat']
-    if 'SeatFormat' in pwyw.columns:
+    if 'SeatFormat' in subset.columns:
         gb.append('SeatFormat')
-    pwyw_events = (
-        pwyw.groupby(gb, group_keys=False, dropna=False)
+    for col in extra_group_cols:
+        if col in subset.columns:
+            gb.append(col)
+    events = (
+        subset.groupby(gb, group_keys=False, dropna=False)
         .agg(Actual=('Quantity', 'sum'),
              EventCapacity=('EventCapacity', 'max'))
         .reset_index()
     )
-    fc = predict_model_a(pwyw_events, repeat_model, primary_sf, sf_ratio,
-                         primary, f1, f2, f3, f3a, f3b, f4, f5)
-    # Use uncapped paid prediction as the denominator — actuals can be
-    # capacity-bounded, so capping the denominator would understate the lift.
+    # Predict WITHOUT this lift (defaults to 1.0) to get the bucket-prior denominator.
+    fc = predict_model_a(events, *hierarchy_args)
     valid = fc[(fc['Pred_A'] > 0) & fc['Actual'].notna()].copy()
     if valid.empty:
         return 1.0, valid
     valid['Ratio'] = valid['Actual'] / valid['Pred_A']
     lift_empirical = float(np.exp(np.log(valid['Ratio']).mean()))
-    # Bayesian shrinkage toward 1.0 (no lift) with prior K.
-    # Current calibration sample is n=1 (Dinnerstein 16-17 fully-free orchestra
-    # headliner) — not representative of typical PWYW which has tiered pricing
-    # with a $0-5 floor. Pull empirical toward 1.0 until more data accumulates.
-    # With K=3 and N=1 empirical=2.88 → shrunk ≈ 1.47.
-    K = 3.0
     n = len(valid)
     lift = (n * lift_empirical + K * 1.0) / (n + K)
-    lift = max(lift, 1.0)
+    if floor is not None:
+        lift = max(lift, floor)
     return lift, valid[['EventName', 'Actual', 'Pred_A', 'Ratio']]
+
+
+def build_pwyw_lift(merged, training_seasons, repeat_model, primary_sf, sf_ratio,
+                    primary, f1, f2, f3, f3a, f3b, f4, f5):
+    """Multiplicative PWYW lift (floored at 1.0 — PWYW never under-draws paid).
+
+    Current calibration sample is n=1 (Dinnerstein 16-17 fully-free orchestra
+    headliner) — not representative of typical PWYW which has tiered pricing
+    with a $0-5 floor. Shrinkage toward 1.0 with K=3 keeps it conservative
+    until more data accumulates: at N=1 empirical ≈2.88, shrunk ≈ 1.47.
+    """
+    if 'Pricing' not in merged.columns:
+        return 1.0, pd.DataFrame()
+    return _build_lift(
+        merged, training_seasons,
+        (repeat_model, primary_sf, sf_ratio, primary, f1, f2, f3, f3a, f3b, f4, f5),
+        mask_fn=lambda df: df['Pricing'].astype(str).str.upper() == 'PWYW',
+        floor=1.0,
+    )
 
 
 def build_side_lift(merged, training_seasons, repeat_model, primary_sf, sf_ratio,
@@ -200,51 +223,17 @@ def build_side_lift(merged, training_seasons, repeat_model, primary_sf, sf_ratio
     Festival programming is supply-constrained: high-draw evening slots go to
     headliners, side events (cantatas, organ, daytime keyboards) are
     mission-driven lower-draw. The bucket hierarchy doesn't know this, so a
-    side-event tag systematically over-forecasts.
-
-    Geometric mean of (actual / paid-bucket-pred) across completed Side events
-    in training_seasons, Bayesian-shrunk toward 1.0 with K=3. No floor — Side
-    events are expected to draw less than their bucket prior would predict.
+    side-event tag systematically over-forecasts. No floor — Side events are
+    expected to draw less than their bucket prior would predict.
     """
     if 'FestivalRole' not in merged.columns:
         return 1.0, pd.DataFrame()
-    side = merged[
-        (merged['Season'].isin(training_seasons)) &
-        (merged['EventType'] == 'Live') &
-        (merged['EventStatus'] == 'Complete') &
-        (merged['TicketStatus'] == 'Active') &
-        (merged['FestivalRole'].astype(str).str.strip() == 'Side') &
-        (merged['Quantity'] > 0 if INCLUDE_COMPS else merged['TicketTotal'] > 0)
-    ]
-    if side.empty:
-        return 1.0, pd.DataFrame()
-    gb = ['EventId', 'EventName', 'EventClass', 'EventVenue',
-          'EventGenre', 'EventLoB', 'EventSubGenre', 'EventRepeat']
-    if 'SeatFormat' in side.columns:
-        gb.append('SeatFormat')
-    if 'VenueType' in side.columns:
-        gb.append('VenueType')
-    side_events = (
-        side.groupby(gb, group_keys=False, dropna=False)
-        .agg(Actual=('Quantity', 'sum'),
-             EventCapacity=('EventCapacity', 'max'))
-        .reset_index()
+    return _build_lift(
+        merged, training_seasons,
+        (repeat_model, primary_sf, sf_ratio, primary, f1, f2, f3, f3a, f3b, f4, f5),
+        mask_fn=lambda df: df['FestivalRole'].astype(str).str.strip() == 'Side',
+        extra_group_cols=('VenueType',),
     )
-    # Predict WITHOUT side lift (lift=1.0) to get the bucket-prior denominator.
-    fc = predict_model_a(side_events, repeat_model, primary_sf, sf_ratio,
-                         primary, f1, f2, f3, f3a, f3b, f4, f5)
-    valid = fc[(fc['Pred_A'] > 0) & fc['Actual'].notna()].copy()
-    if valid.empty:
-        return 1.0, valid
-    valid['Ratio'] = valid['Actual'] / valid['Pred_A']
-    lift_empirical = float(np.exp(np.log(valid['Ratio']).mean()))
-    # Bayesian shrinkage toward 1.0 (no lift) with K=3 — matches PWYW pattern.
-    # Side events are heterogeneous (some over, some under bucket prior), so
-    # we shrink toward the no-adjustment baseline to limit damage on outliers.
-    K = 3.0
-    n = len(valid)
-    lift = (n * lift_empirical + K * 1.0) / (n + K)
-    return lift, valid[['EventName', 'Actual', 'Pred_A', 'Ratio']]
 
 
 def build_hierarchy_models(filtered):
