@@ -20,37 +20,8 @@ from forecast_config import (
     ALL_SEASONS_ORDERED, EVAL_SEASONS,
     WEIGHTS as BASELINE_WEIGHTS,
     assign_season_weight, WORKING_DIR, INCLUDE_COMPS,
+    load_data_eval as load_data,
 )  # noqa: F401
-
-
-def load_data():
-    os.chdir(WORKING_DIR)
-    history_df = pd.read_csv("anon_DataMerge.csv")
-    event_manifest = pd.read_excel("EventManifest.xlsx", sheet_name="EventManifest")
-
-    history_df.columns = history_df.columns.str.strip()
-    history_df['EventDate'] = pd.to_datetime(history_df.get('EventDate'), errors='coerce')
-    history_df = history_df.drop(columns=[
-        'EventName', 'Season', 'EventType', 'EventStatus',
-        'EventClass', 'EventVenue', 'EventGenre'
-    ], errors='ignore')
-
-    manifest_deduped = event_manifest.drop_duplicates(subset='EventId')
-    merged_history = history_df.merge(
-        manifest_deduped[['EventId', 'EventName', 'Season', 'EventType', 'EventStatus',
-                           'EventClass', 'EventVenue', 'EventGenre', 'EventCapacity']],
-        on='EventId', how='left'
-    )
-
-    for c in ['EventType', 'EventStatus', 'TicketStatus']:
-        if c in merged_history.columns:
-            merged_history[c] = merged_history[c].astype(str).str.strip().str.title()
-
-    merged_history['Quantity'] = pd.to_numeric(merged_history.get('Quantity'), errors='coerce').fillna(0)
-    merged_history['TicketTotal'] = pd.to_numeric(merged_history.get('TicketTotal'), errors='coerce').fillna(0)
-    merged_history['EventCapacity'] = pd.to_numeric(merged_history.get('EventCapacity'), errors='coerce')
-
-    return event_manifest, merged_history
 
 
 def seasons_before(target):

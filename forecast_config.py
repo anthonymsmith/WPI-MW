@@ -65,3 +65,45 @@ def assign_season_weight(season, weights=None):
     if season < '19-20':
         return 1.0
     return (weights if weights is not None else WEIGHTS).get(season, 1.0)
+
+
+def load_data_eval():
+    """Minimal loader used by the un-patched eval scripts.
+
+    Returns (event_manifest, merged_history). Pulls only the base manifest
+    columns the 3-level hierarchy eval cares about (EventName, Season,
+    EventType, EventStatus, EventClass, EventVenue, EventGenre,
+    EventCapacity). Deliberately distinct from forecast_2526_comparison's
+    richer load_data() — the patched eval scripts (eval_honest_patched,
+    partial_eval, build_fallback_ci_calibration, full_season) use the
+    richer loader because the 5-level hierarchy needs EventLoB, EventRepeat,
+    SeatFormat, VenueType, and FestivalRole.
+    """
+    _os.chdir(WORKING_DIR)
+    history_df = pd.read_csv("anon_DataMerge.csv")
+    event_manifest = pd.read_excel("EventManifest.xlsx", sheet_name="EventManifest")
+
+    history_df.columns = history_df.columns.str.strip()
+    history_df['EventDate'] = pd.to_datetime(history_df.get('EventDate'), errors='coerce')
+
+    history_df = history_df.drop(columns=[
+        'EventName', 'Season', 'EventType', 'EventStatus',
+        'EventClass', 'EventVenue', 'EventGenre'
+    ], errors='ignore')
+
+    manifest_deduped = event_manifest.drop_duplicates(subset='EventId')
+    merged_history = history_df.merge(
+        manifest_deduped[['EventId', 'EventName', 'Season', 'EventType', 'EventStatus',
+                          'EventClass', 'EventVenue', 'EventGenre', 'EventCapacity']],
+        on='EventId', how='left'
+    )
+
+    for c in ['EventType', 'EventStatus', 'TicketStatus']:
+        if c in merged_history.columns:
+            merged_history[c] = merged_history[c].astype(str).str.strip().str.title()
+
+    merged_history['Quantity'] = pd.to_numeric(merged_history.get('Quantity'), errors='coerce').fillna(0)
+    merged_history['TicketTotal'] = pd.to_numeric(merged_history.get('TicketTotal'), errors='coerce').fillna(0)
+    merged_history['EventCapacity'] = pd.to_numeric(merged_history.get('EventCapacity'), errors='coerce')
+
+    return event_manifest, merged_history
