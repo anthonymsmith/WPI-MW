@@ -139,11 +139,27 @@ def build_eventid_classification(em, venues_df):
         return ec if ec != vd else None
     out['EventCapacity'] = out.apply(_cap_override, axis=1)
 
+    # Flag events whose capacity won't resolve at the EventId level — either
+    # no override, no venue, or venue has no default. Easy to miss during
+    # review since the blank cell looks the same whether it inherits from
+    # venues.csv or falls through to NaN. Only flagged when include=True
+    # (excluded events don't need capacity).
+    def _needs_cap_review(row):
+        if not row['include_in_analytics']:
+            return False
+        if pd.notna(row['EventCapacity']):
+            return False
+        vn = row['EventVenue']
+        if pd.notna(vn) and pd.notna(venue_cap.get(vn)):
+            return False
+        return True
+    out['needs_capacity_review'] = out.apply(_needs_cap_review, axis=1)
+
     # Column order: identity → classification → capacity → exclusion metadata
     col_order = (
         ['EventId', 'EventName', 'EventDate', 'EventVenue', 'EventStatus']
         + [c for c in EVENTID_LEVEL if c in out.columns]
-        + ['include_in_analytics', 'notes']
+        + ['needs_capacity_review', 'include_in_analytics', 'notes']
     )
     # Sort by date so review-reading is chronological (newest first)
     return out[col_order].sort_values('EventDate', ascending=False, na_position='last').reset_index(drop=True)
@@ -273,6 +289,14 @@ def main():
         print(f"  exclusion reasons:")
         for reason, n in class_df.loc[~class_df['include_in_analytics'], 'notes'].value_counts().items():
             print(f"    {reason:50s}  {n}")
+
+    # Capacity-review flag: events where resolution chain would produce NaN
+    needs_cap = class_df.loc[class_df['needs_capacity_review']]
+    if len(needs_cap):
+        print(f"\n  ⚠ {len(needs_cap)} active events have needs_capacity_review=True")
+        print(f"    (no explicit override, no venue default, no venue set).")
+        print(f"    Review and fill either EventVenue or EventCapacity in event_classification.csv:")
+        print(needs_cap[['EventName', 'EventDate', 'EventVenue', 'EventStatus']].head(20).to_string(index=False))
     # Per-column fill rate
     curated = [c for c in EVENTID_LEVEL if c in class_df.columns]
     print(f"  non-null fill rate per curated column:")
