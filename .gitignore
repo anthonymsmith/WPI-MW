@@ -1,6 +1,9 @@
 # Data files
 *.csv
 !regions_computed.csv
+!venues.csv
+!event_classification.csv
+!instance_overrides.csv
 *.xlsx
 !EventManifest.xlsx
 *.xls

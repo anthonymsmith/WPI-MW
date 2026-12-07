@@ -1,0 +1,272 @@
+"""
+One-time migration: split EventManifest.xlsx into the three-table layout
+(venues.csv, event_classification.csv, instance_overrides.csv).
+
+Phase A of the manifest redesign: preserves current classification
+VALUES byte-for-byte so the pipeline run with the new tables produces
+an identical DataMerge.csv. Phase B (capacity unclipping, placeholder
+exclusion) is a separate step with its own A/B.
+
+Usage: .venv1/bin/python migrate_manifest.py
+Output:
+  venues.csv                — venue → default_capacity + venue_type
+  event_classification.csv  — one row per EventId; curated columns
+  instance_overrides.csv    — InstanceId-level deltas vs EventId row
+  migration_audit.csv       — round-trip check: reconstructed manifest
+                              vs original, row-by-row diffs
+"""
+import os
+import re
+import sys
+
+import pandas as pd
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+MANIFEST = 'EventManifest.xlsx'
+VENUES_OUT = 'venues.csv'
+CLASS_OUT = 'event_classification.csv'
+INSTANCE_OVERRIDES_OUT = 'instance_overrides.csv'
+AUDIT_OUT = 'migration_audit.csv'
+
+# Subscription / placeholder detection (same regex as the new pipeline would use)
+PLACEHOLDER_PAT = re.compile(r'(?:subscription|pick later|placeholder|^pick \d)', re.I)
+
+# Columns that live at EventId grain
+EVENTID_LEVEL = [
+    'EventLoB', 'EventClass', 'EventGenre', 'EventSubGenre',
+    'EventRepeat', 'PriceTier', 'Pricing', 'FestivalRole',
+    'VenueConfig', 'EventCapacity',
+]
+
+# Columns that can meaningfully differ per InstanceId
+INSTANCE_LEVEL = ['EventCapacity', 'VenueConfig', 'FestivalRole']
+
+
+def load_manifest():
+    em = pd.read_excel(MANIFEST, sheet_name='EventManifest')
+    em.columns = [str(c).strip() for c in em.columns]
+    em = em.rename(columns={'Venue Type': 'VenueType'})
+    return em
+
+
+def build_venues_table(em):
+    """One row per venue: most-common capacity as default + venue type."""
+    v = em.dropna(subset=['EventVenue']).copy()
+    # Default capacity per venue = mode of EventCapacity values seen for that venue
+    def _mode(s):
+        vals = s.dropna()
+        return vals.mode().iloc[0] if len(vals) else None
+    agg = v.groupby('EventVenue').agg(
+        default_capacity=('EventCapacity', _mode),
+        venue_type=('VenueType', _mode),
+        n_rows=('EventVenue', 'size'),
+    ).reset_index()
+    return agg.sort_values('n_rows', ascending=False)
+
+
+def build_eventid_classification(em, venues_df):
+    """One row per EventId. Keep EventCapacity only when it differs from venue default.
+
+    Also emits include_in_analytics (bool, default True) + notes (str) so
+    non-MW / cancelled / placeholder events can be excluded via one-row
+    classification edits rather than code changes. Defaults:
+      - False for placeholder patterns (subscription-slot bookkeeping)
+      - False for EventStatus in {Canceled, Postponed}
+      - False for Vista Phil (non-MW; Groton Hill production the WC guests at)
+    """
+    curated_cols = [c for c in EVENTID_LEVEL if c in em.columns]
+
+    def _rep(g):
+        g = g.copy()
+        g['_score'] = g[curated_cols].notna().sum(axis=1)
+        return g.sort_values('_score', ascending=False).iloc[0]
+
+    rep = em.dropna(subset=['EventId']).groupby('EventId', group_keys=False).apply(_rep)
+    rep = rep.reset_index(drop=True)
+
+    name_map = em.dropna(subset=['EventId']).groupby('EventId').agg(
+        EventName=('EventName', 'first'),
+        EventVenue=('EventVenue', 'first'),
+        EventStatus=('EventStatus', lambda s: s.dropna().iloc[0] if s.dropna().size else None),
+    ).reset_index()
+
+    out = name_map.merge(rep[['EventId'] + curated_cols], on='EventId', how='left')
+
+    # include_in_analytics + notes
+    is_placeholder = out['EventName'].astype(str).str.contains(PLACEHOLDER_PAT, na=False)
+    is_cancelled = out['EventStatus'].isin(['Canceled', 'Postponed'])
+    is_vista_phil = out['EventName'].astype(str).str.contains(r'vista phil', case=False, na=False, regex=True)
+
+    out['include_in_analytics'] = ~(is_placeholder | is_cancelled | is_vista_phil)
+
+    def _notes(row):
+        reasons = []
+        name = str(row['EventName']) if pd.notna(row['EventName']) else ''
+        if PLACEHOLDER_PAT.search(name):
+            reasons.append('subscription/placeholder')
+        if row['EventStatus'] in ('Canceled', 'Postponed'):
+            reasons.append(f"EventStatus={row['EventStatus']}")
+        if 'vista phil' in name.lower():
+            reasons.append('non-MW (Groton Hill production)')
+        return '; '.join(reasons) if reasons else ''
+    out['notes'] = out.apply(_notes, axis=1)
+
+    # Drop EventCapacity where it equals the venue default (inherit from venues.csv)
+    venue_cap = dict(zip(venues_df['EventVenue'], venues_df['default_capacity']))
+    def _cap_override(row):
+        vd = venue_cap.get(row['EventVenue'])
+        ec = row['EventCapacity']
+        if pd.isna(ec) or pd.isna(vd):
+            return ec
+        return ec if ec != vd else None
+    out['EventCapacity'] = out.apply(_cap_override, axis=1)
+
+    # Column order: identity → classification → capacity → exclusion metadata
+    col_order = (
+        ['EventId', 'EventName', 'EventVenue', 'EventStatus']
+        + [c for c in EVENTID_LEVEL if c in out.columns]
+        + ['include_in_analytics', 'notes']
+    )
+    return out[col_order]
+
+
+def build_instance_overrides(em, class_df):
+    """For InstanceIds whose attributes differ from their EventId row."""
+    class_lookup = class_df.set_index('EventId')
+    rows = []
+    for _, r in em.dropna(subset=['InstanceId']).iterrows():
+        eid = r.get('EventId')
+        if pd.isna(eid) or eid not in class_lookup.index:
+            continue
+        class_row = class_lookup.loc[eid]
+        overrides = {}
+        for c in INSTANCE_LEVEL:
+            if c not in em.columns:
+                continue
+            instance_val = r.get(c)
+            default_val = class_row.get(c)
+            # Normalize NaN comparisons
+            if pd.isna(instance_val) and pd.isna(default_val):
+                continue
+            if instance_val != default_val:
+                overrides[c] = instance_val
+        if overrides:
+            rows.append({
+                'InstanceId': r['InstanceId'],
+                'EventId': eid,
+                **overrides,
+            })
+    return pd.DataFrame(rows)
+
+
+def audit_round_trip(em, venues_df, class_df, instance_df):
+    """Reconstruct the manifest from the three tables and diff against original."""
+    venue_cap = dict(zip(venues_df['EventVenue'], venues_df['default_capacity']))
+    class_lookup = class_df.set_index('EventId')
+    inst_lookup = instance_df.set_index('InstanceId') if len(instance_df) else None
+
+    audit_rows = []
+    for _, r in em.iterrows():
+        eid = r.get('EventId')
+        iid = r.get('InstanceId')
+        ename = r.get('EventName')
+        einst = r.get('EventInstance')
+        edate = r.get('EventDate')
+        reconstructed = {}
+        for c in EVENTID_LEVEL:
+            if c not in em.columns:
+                continue
+            # Start from class row (if any)
+            val = None
+            if pd.notna(eid) and eid in class_lookup.index:
+                val = class_lookup.loc[eid].get(c)
+            # Apply instance override if present
+            if inst_lookup is not None and pd.notna(iid) and iid in inst_lookup.index and c in inst_lookup.columns:
+                iv = inst_lookup.loc[iid].get(c)
+                if pd.notna(iv):
+                    val = iv
+            # For EventCapacity, fall back to venue default
+            if c == 'EventCapacity' and (val is None or pd.isna(val)):
+                vn = r.get('EventVenue')
+                if pd.notna(vn):
+                    val = venue_cap.get(vn)
+            # Compare to original
+            orig = r.get(c)
+            same = (pd.isna(val) and pd.isna(orig)) or (val == orig)
+            if not same:
+                audit_rows.append({
+                    'EventName': ename,
+                    'EventInstance': einst,
+                    'EventDate': edate,
+                    'InstanceId': iid,
+                    'EventId': eid,
+                    'column': c,
+                    'original': orig,
+                    'reconstructed': val,
+                })
+    out = pd.DataFrame(audit_rows)
+    # Sort so related rows cluster (same EventId's mismatches appear together)
+    if len(out):
+        out = out.sort_values(['EventName', 'EventId', 'EventInstance', 'column']).reset_index(drop=True)
+    return out
+
+
+def main():
+    em = load_manifest()
+    print(f"Loaded manifest: {len(em)} rows, {em['EventId'].nunique()} unique EventIds, "
+          f"{em['InstanceId'].nunique()} unique InstanceIds")
+    print()
+
+    venues_df = build_venues_table(em)
+    print(f"venues.csv: {len(venues_df)} venues")
+    print(venues_df.to_string(index=False))
+    print()
+
+    class_df = build_eventid_classification(em, venues_df)
+    excluded = (~class_df['include_in_analytics']).sum()
+    print(f"event_classification.csv: {len(class_df)} rows "
+          f"({excluded} with include_in_analytics=False, "
+          f"{len(class_df) - excluded} active for analytics)")
+    if excluded:
+        print(f"  exclusion reasons:")
+        for reason, n in class_df.loc[~class_df['include_in_analytics'], 'notes'].value_counts().items():
+            print(f"    {reason:50s}  {n}")
+    # Per-column fill rate
+    curated = [c for c in EVENTID_LEVEL if c in class_df.columns]
+    print(f"  non-null fill rate per curated column:")
+    for c in curated:
+        n = class_df[c].notna().sum()
+        print(f"    {c:20s}  {n}/{len(class_df)}  ({100*n/len(class_df):.0f}%)")
+    print()
+
+    instance_df = build_instance_overrides(em, class_df)
+    print(f"instance_overrides.csv: {len(instance_df)} rows "
+          f"(InstanceIds whose attributes differ from their EventId default)")
+    if len(instance_df):
+        print(f"  by column:")
+        for c in INSTANCE_LEVEL:
+            if c in instance_df.columns:
+                n = instance_df[c].notna().sum()
+                print(f"    {c:20s}  {n} overrides")
+    print()
+
+    audit_df = audit_round_trip(em, venues_df, class_df, instance_df)
+    print(f"migration_audit.csv: {len(audit_df)} per-cell mismatches "
+          f"(round-trip from 3 tables → compared to original manifest)")
+    if len(audit_df):
+        print("  mismatches by column:")
+        print(audit_df['column'].value_counts().to_string())
+        print("\n  Sample mismatches:")
+        print(audit_df.head(10).to_string(index=False))
+
+    # Write outputs
+    venues_df.to_csv(VENUES_OUT, index=False)
+    class_df.to_csv(CLASS_OUT, index=False)
+    instance_df.to_csv(INSTANCE_OVERRIDES_OUT, index=False)
+    audit_df.to_csv(AUDIT_OUT, index=False)
+    print(f"\n✓ Wrote {VENUES_OUT}, {CLASS_OUT}, {INSTANCE_OVERRIDES_OUT}, {AUDIT_OUT}")
+
+
+if __name__ == '__main__':
+    main()
