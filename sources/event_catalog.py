@@ -69,13 +69,18 @@ def _derive_event_type(name):
     return 'Subscription' if re.search(r'subscription|voucher', str(name), re.I) else 'Live'
 
 
-def _derive_event_status(date):
-    """Future if date > today, else Complete. Simplifies manifest-side
-    EventStatus to the two states the pipeline actually uses."""
+def _derive_event_status(date, as_of):
+    """Future if the event date is beyond the data as-of cutoff, else Complete.
+
+    The cutoff is the latest OrderModifiedDate in the sales feed — intrinsic
+    to the data, not the wall clock. This keeps the pipeline honest with
+    stale SF exports: an event in March 2025 isn't retroactively 'Complete'
+    just because today is October; it's only Complete if the data we have
+    actually covers it.
+    """
     if pd.isna(date):
         return None
-    today = pd.Timestamp.today().normalize()
-    return 'Future' if pd.to_datetime(date) > today else 'Complete'
+    return 'Future' if pd.to_datetime(date) > as_of else 'Complete'
 
 
 def load_event_catalog(sales_df, logger):
@@ -88,6 +93,18 @@ def load_event_catalog(sales_df, logger):
     venues  = pd.read_csv(_VENUES)
     classes = pd.read_csv(_CLASS)
     overrides = pd.read_csv(_OVERRIDES) if os.path.exists(_OVERRIDES) else pd.DataFrame()
+
+    # Data as-of cutoff: latest OrderModifiedDate in the sales feed.
+    # Used to classify events as Complete/Future — tied to the data's own
+    # recency so a stale SF export doesn't retroactively mark unobserved
+    # events as "Complete". Falls back to today only if OrderModifiedDate
+    # is missing (defensive; adapters always populate it).
+    if 'OrderModifiedDate' in sales_df.columns and sales_df['OrderModifiedDate'].notna().any():
+        as_of = pd.to_datetime(sales_df['OrderModifiedDate']).max()
+    else:
+        as_of = pd.Timestamp.today().normalize()
+    logger.info('Event catalog as-of: %s (max OrderModifiedDate in sales feed)',
+                as_of.strftime('%Y-%m-%d'))
 
     logger.info(
         'Event catalog: %s venues, %s classifications (%s active), %s instance overrides',
@@ -155,13 +172,21 @@ def load_event_catalog(sales_df, logger):
 
     # --- Derived columns ---
     # Season always derived from EventDate (Jul-Jun fiscal year).
-    # EventStatus / EventType: classification values win where present; fall back to derivation.
     event_df['EventDate'] = pd.to_datetime(event_df['EventDate'], errors='coerce')
     event_df['Season'] = _derive_season(event_df['EventDate'])
+
+    # EventStatus: for operational states (Canceled/Postponed/Subscription),
+    # keep classification's value — those are facts, not date-based. For
+    # everything else (Complete/Future/blank/other), re-derive from the
+    # data as-of cutoff so stale feeds don't mislabel unobserved events.
     if 'EventStatus' not in event_df.columns:
         event_df['EventStatus'] = None
-    derived_status = event_df['EventDate'].apply(_derive_event_status)
-    event_df['EventStatus'] = event_df['EventStatus'].fillna(derived_status)
+    derived_status = event_df['EventDate'].apply(lambda d: _derive_event_status(d, as_of))
+    operational = event_df['EventStatus'].isin(['Canceled', 'Postponed', 'Subscription'])
+    event_df['EventStatus'] = event_df['EventStatus'].where(operational, derived_status)
+
+    # EventType: classification wins where present (Live/Virtual/Test/Misc/etc.);
+    # derive only as fallback.
     if 'EventType' not in event_df.columns:
         event_df['EventType'] = None
     derived_type = event_df['EventName'].apply(_derive_event_type)
