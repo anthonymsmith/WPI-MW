@@ -37,6 +37,87 @@ import re
 import pandas as pd
 
 
+# Auto-classification patterns for new events (same patterns as migrate_manifest.py).
+# Names matching these get include_in_analytics=False on first appearance so they
+# don't skew analytics before a human reviews them.
+_PLACEHOLDER_PAT = re.compile(r'(?:subscription|pick later|placeholder|^pick \d|voucher)', re.I)
+_TEST_DNU_PAT = re.compile(r'\b(?:test|do\s*not\s*use)\b', re.I)
+_SYSTEM_PAT = re.compile(r'\btemplate\b', re.I)
+
+
+def _auto_tag_new_event(name):
+    """Infer (include_in_analytics, notes) for a brand-new event from its name."""
+    s = str(name) if name is not None else ''
+    if _TEST_DNU_PAT.search(s):
+        return False, 'Auto-added: test/do-not-use event name'
+    if _PLACEHOLDER_PAT.search(s):
+        return False, 'Auto-added: subscription/voucher/placeholder'
+    if _SYSTEM_PAT.search(s):
+        return False, 'Auto-added: template/system event'
+    return True, 'Auto-added placeholder — please classify (EventType, EventClass, EventGenre, EventRepeat, capacity)'
+
+
+def _append_missing_events_to_classification(sales_df, classes, logger):
+    """Detect EventIds present in sales but missing from classification; append
+    placeholder rows (auto-classified where possible) to event_classification.csv
+    and the in-memory classes DataFrame.
+
+    Called at the top of load_event_catalog so a fresh sales pull doesn't
+    silently drop new events. Rows flagged needs_capacity_review=True and
+    include_in_analytics=True are the ones requiring human review; auto-
+    excluded rows (subscriptions, tests, templates) can usually stay as-is.
+    """
+    sales_eids = set(sales_df['EventId_sales'].dropna().unique())
+    known_eids = set(classes['EventId'].dropna().unique())
+    missing_eids = sales_eids - known_eids
+    if not missing_eids:
+        return classes
+
+    sales_meta = sales_df[sales_df['EventId_sales'].isin(missing_eids)].copy()
+    def _mode_or_first(s):
+        s = s.dropna()
+        if s.empty:
+            return None
+        m = s.mode()
+        return m.iloc[0] if not m.empty else s.iloc[0]
+
+    placeholders = sales_meta.groupby('EventId_sales').agg(
+        EventName=('EventName_sales', _mode_or_first),
+        EventDate=('EventDate_sales', 'min'),
+        EventVenue=('VenueName_sales', _mode_or_first),
+    ).reset_index().rename(columns={'EventId_sales': 'EventId'})
+
+    tagged = placeholders['EventName'].apply(_auto_tag_new_event)
+    placeholders['include_in_analytics'] = tagged.apply(lambda t: t[0])
+    placeholders['notes'] = tagged.apply(lambda t: t[1])
+    placeholders['needs_capacity_review'] = placeholders['include_in_analytics']
+
+    # Blank classification columns the human will fill in
+    for col in ['EventStatus', 'EventType', 'EventLoB', 'EventClass', 'EventGenre',
+                'EventSubGenre', 'EventRepeat', 'PriceTier', 'Pricing', 'FestivalRole',
+                'VenueConfig', 'EventCapacity']:
+        if col not in placeholders.columns:
+            placeholders[col] = None
+
+    # Match existing column order
+    placeholders = placeholders.reindex(columns=classes.columns)
+    augmented = pd.concat([classes, placeholders], ignore_index=True)
+    augmented.to_csv(_CLASS, index=False)
+
+    n_active = int(placeholders['include_in_analytics'].sum())
+    logger.warning(
+        'Added %s new event placeholder(s) to event_classification.csv (%s active, %s auto-excluded). '
+        'Review rows with needs_capacity_review=True.',
+        len(placeholders), n_active, len(placeholders) - n_active,
+    )
+    for _, row in placeholders.iterrows():
+        status = 'active' if row['include_in_analytics'] else 'auto-excluded'
+        logger.info('  + %s | %s | %s | %s | %s',
+                    row['EventId'], row['EventName'], row['EventDate'],
+                    row['EventVenue'] if pd.notna(row['EventVenue']) else '-', status)
+    return augmented
+
+
 _HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 _VENUES    = os.path.join(_HERE, 'venues.csv')
 _CLASS     = os.path.join(_HERE, 'event_classification.csv')
@@ -97,6 +178,10 @@ def load_event_catalog(sales_df, logger):
     """
     venues  = pd.read_csv(_VENUES)
     classes = pd.read_csv(_CLASS)
+    # Auto-append placeholder rows for any EventIds present in sales but
+    # missing from classification. Writes to event_classification.csv so the
+    # user sees them next time they open the file.
+    classes = _append_missing_events_to_classification(sales_df, classes, logger)
     overrides = pd.read_csv(_OVERRIDES) if os.path.exists(_OVERRIDES) else pd.DataFrame()
 
     # Data as-of cutoff: latest OrderModifiedDate in the sales feed.
