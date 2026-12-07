@@ -1,21 +1,2 @@
 EventName,EventInstance,EventDate,EventVenue,EventId,InstanceId,EventCapacity,EventCapacity_default,VenueConfig,VenueConfig_default,EventType,EventType_default
-The Worcester Chorus: Bach B-Minor Mass,ON DEMAND: Mar 21 thru Apr 4,2022-03-19,Mechanics Hall,a0S3o00001JvDNQ,a0F3o00000niu4B,300.0,500.0,Virtual,Mid,Virtual,Live
-Trey McLaughlin & The Sounds of Zamar,PYOS Chart,2021-07-25,,a0S3o00001JVPsp,a0F3o00000niRiQ,,800.0,,,Test,Live
-The Worcester Chorus: Handel Messiah '21,"On Demand: Dec 6-31, 2021",2021-01-01,Mechanics Hall,a0S3o00001JujEy,a0F3o00000nima0,,500.0,Virtual,Mid,Virtual,Live
-A Chanticleer Christmas,On Demand: December 12 at 8:00 PM,2020-12-14,CA,a0S3o00001IYPD9,a0F3o00000ncjSh,500.0,,,,,Virtual
-The Worcester Chorus: Handel Messiah '21,Live Stream: 12/4/2021 at 8:00 PM,2020-12-13,Mechanics Hall,a0S3o00001JujEy,a0F3o00000nij6O,,500.0,Virtual,Mid,Virtual,Live
-Boston Brass in concert,do not use,2020-10-16,,a0S3o00001IBLO3,a0F3o00000nceLh,,300.0,,Virtual,Test,Virtual
-Lawrence Brownlee,do not use,2020-10-16,,a0S3o00001IBL05,a0F3o00000nceKt,,120.0,,,Test,Virtual
-WCMS & Blaha,Sunday 4/17/16 GENERAL ADMISSION 4:00 PM,2016-04-17,Harvard Unitarian,a0Sd000000FhXEM,a0Fd000000YF0SI,1100.0,300.0,,Full,,Live
-WCMS & Blaha,"Friday, 4/15/16 GENERAL ADMISSION 7:30 PM",2016-04-15,Harvard Unitarian,a0Sd000000FhXEM,a0Fd000000YF0SD,1100.0,300.0,,Full,,Live
-Carmina Burana,Rehearsal 10/29/15 7 PM,2015-10-29,Mechanics Hall,a0Sd000000FhXA1,a0Fd000000ahKWX,,1100.0,,Full,Misc,Live
-Ballet Hispanico,Dance Lessons with Ballet Hispanico: 4/21/22 at 6:30pm,2022-04-21 00:00:00,The Hanover Theatre,a0S3o00001Juiob,a0F3o00000nizvz,,1200.0,,,Misc,Live
-Rhiannon Giddens with Francesco Turrisi,TEST,2021-02-19 00:00:00,,a0S3o00001IYPd2,a0F3o00000ncsLg,,300.0,,,Test,Virtual
-Rhiannon Giddens with Francesco Turrisi,OBS TEST,2021-02-12 00:00:00,,a0S3o00001IYPd2,a0F3o00000ncsye,,300.0,,,Test,Virtual
-Joshua Bell with Alessio Bax,Staff Test Basic,2020-12-31 00:00:00,,a0S3o00001HeCJB,a0F3o00000nchLs,,500.0,,,Test,Virtual
-Joshua Bell with Alessio Bax,Staff Test VIP,2020-12-31 00:00:00,,a0S3o00001HeCJB,a0F3o00000nchLx,,500.0,,,Test,Virtual
-Asiya Korepanova: Liszt's Etudes,On Demand: November 14 at 8:00 PM,2020-11-17 00:00:00,Mechanics Hall,a0S3o00001IBBq5,a0F3o00000nce1T,,300.0,,Virtual,Virtual,Test
-Asiya Korepanova: Liszt's Etudes,"October 16, 2020 at 8:00 PM",2020-10-16 00:00:00,Mechanics Hall,a0S3o00001IBBq5,a0F3o00000nce0z,,300.0,,Virtual,Virtual,Test
-Chamber Music Society of Lincoln Center: Brandenburg,STREAMING SEPTEMBER 3 (early event test),2020-09-03 00:00:00,,a0S3o00001IAQ9R,a0F3o00000ncdBj,,300.0,,,Test,Virtual
-Chamber Music Society of Lincoln Center: Brandenburg,Vimeo Test,2020-09-02 00:00:00,,a0S3o00001IAQ9R,a0F3o00000ncdCS,,300.0,,,Test,Virtual
-Branford Marsalis,RECEPTION 10/19/2018,2018-10-19 00:00:00,Mechanics Hall,a0S0V0000152gty,a0F0V00000lQpoi,,1027.0,,Table,Misc,Live
+Trey McLaughlin & The Sounds of Zamar,PYOS Chart,2021-07-25,The Hanover Theatre,a0S3o00001JVPsp,a0F3o00000niRiQ,500.0,800.0,,,,Live
