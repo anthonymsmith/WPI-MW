@@ -1,6 +1,6 @@
 EventId,EventName,EventDate,EventVenue,EventStatus,EventLoB,EventClass,EventGenre,EventSubGenre,EventRepeat,PriceTier,Pricing,FestivalRole,VenueConfig,EventCapacity,needs_capacity_review,include_in_analytics,notes
-a0SVU000002wC65,Beethoven Circle,2199-12-31,,,,,,,,,,,,,True,True,
-a0SVU000000R0IT,The Complete Bach Vouchers,2035-05-03,,Subscription,Bach,,Bach,,Bach Choir,,,,,,True,True,
+a0SVU000002wC65,Beethoven Circle,2199-12-31,,,,,,,,,,,,,False,False,"placeholder — Beethoven Circle, 2199-12-31 date, not a real event"
+a0SVU000000R0IT,The Complete Bach Vouchers,2035-05-03,,Subscription,Bach,,Bach,,Bach Choir,,,,,,False,False,subscription/placeholder
 a0SVU000003hPe9,TCB: Clavier Ubung Organ,2027-04-25,,Future,TCB,Standard,Bach,Organ,,TCB,,Side,,,True,True,
 a0SVU000003cGq1,Cantatathon 2027,2027-03-21,Mechanics Hall,Future,TCB,Standard,Bach,Cantata,,TCB,,Side,,,False,True,
 a0SVU000003hPpR,Adam Birnbaum: Bach Meets Jazz,2027-03-20,,Future,TCB,Standard,Bach,Chamber,,TCB,,Side,,,True,True,
@@ -46,7 +46,7 @@ a0SVU000001dijm,BACHtoberfest 2025: Simone Dinnerstein Recital,2025-10-25,Mechan
 a0SVU000001Z7Av,BACHtoberfest 2025: Organ,2025-10-25,Mechanics Hall,Complete,TCB,Standard,Bach,Organ,,TCB,PWYW,Side,Small,600.0,False,True,
 a0SVU000001Z5Yv,"BACHtoberfest 2025: CONCORA, Baroklyn, Simone Dinnerstein",2025-10-24,Mechanics Hall,Complete,TCB,Standard,Bach,Cantata,,TCB,,Main,Small,600.0,False,True,
 a0SVU000001Weo9,TCB: Old Post Road,2025-10-05,First Unitarian,Complete,TCB,Standard,Bach,Chamber,,TCB,,Side,,150.0,False,True,
-a0SVU000002b2Eb,Annual Meeting 2025,2025-09-28,St John,Complete,,,,,,,,,,,True,True,
+a0SVU000002b2Eb,Annual Meeting 2025,2025-09-28,St John,Complete,,,,,,,,,,,False,False,admin — Annual Meeting 2025
 a0SVU000001YgQr,2025-2026 Subscriptions,2025-09-01,,Subscription,Bach,,Bach,,,,,,,,False,False,subscription/placeholder
 a0SVU000001WeZd,Hermitage Trio,2025-08-15,Tuckerman Hall,Complete,Concert,Standard,Classical,Chamber,,Standard,,,,,False,True,
 a0SVU000001WPnV,Emi Ferguson & Ruckus,2025-07-25,JMAC,Complete,Concert,Prestige,Bach,Chamber,Ferguson,Prestige,,,,,False,True,
@@ -146,18 +146,18 @@ a0S3o00001JvDIU,The Knights with Aaron Diehl,2022-01-14,Mechanics Hall,Complete,
 a0S3o00001JvDg2,The Worcester Chorus Women's Ensemble Holiday Concert '21,2021-12-19,Trinity Lutheran,Complete,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
 a0S3o00001JvDeu,Naledi Masilo,2021-11-20,JMAC,Complete,Concert,Mission,Contemporary,Jazz,,Mission,,,,,False,True,
 a0S3o00001JvDcZ,Merz Trio,2021-11-12,JMAC,Complete,Concert,Standard,Classical,Violin,,Standard,,,,,False,True,
-a0Sd0000000BMkp,VIP Drink Ticket,2021-11-12,DeteP,Complete,,,,,,,,,,,True,True,
+a0Sd0000000BMkp,VIP Drink Ticket,2021-11-12,DeteP,Complete,,,,,,,,,,,False,False,"admin — VIP Drink Ticket, not a real event"
 a0S3o00001JWh97,Pick Later Placeholder 21-22,2021-10-19,,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0S3o00001JuirG,The Worcester Chorus: Brahms Requiem,2021-10-15,Mechanics Hall,Complete,Concert,Standard,Choral,Chor Accomp,,Chorus,,,Mid,1000.0,False,True,
 a0S3o00001Ju3Cr,Dorrance Dance,2021-10-02,The Hanover Theatre,Complete,Concert,Mission,Dance,Modern Dance,,Mission,,,,800.0,False,True,
-a0S3o00001HaORE,Future Concert Credit,2021-09-01,,Future,,,,,,,,,,,True,True,
+a0S3o00001HaORE,Future Concert Credit,2021-09-01,,Future,,,,,,,,,,,False,False,"admin — Future Concert Credit, not a real event"
 a0S3o00001JVPsp,Trey McLaughlin & The Sounds of Zamar,2021-07-25,The Hanover Theatre,Complete,Concert,Mission,Contemporary,Americana,,Mission,,,,800.0,False,False,"COVID PYOS - distancing-constrained capacity, demand uncapped (Trey McLaughlin)"
 a0S3o00001JUuAm,The Hot Sardines,2021-07-22,Indian Ranch,Complete,Concert,Standard,Contemporary,Jazz,,Standard,,,,,False,True,
 a0S3o00001JWZO7,Esther Heideman: Unrestricted Travel,2021-07-17,Mechanics Hall,Complete,,Standard,Classical,Vocal,,Standard,,,Virtual,200.0,False,True,
 a0S3o00001Hd0Fe,2020-2021 Subscriptions,2021-05-09,,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0S3o00001IPX9J,Mozart Requiem,2021-04-30,Mechanics Hall,Complete,,Standard,Choral,Vocal,,Standard,,,Virtual,500.0,False,True,
 a0S3o00001IR2n5,Live Stream Office Test,2021-04-17,,,,,,,,,,,,,False,False,test/do-not-use event
-a0S3o00001IRsI9,Office Live Stream,2021-04-17,,,,,,,,,,,,,True,True,
+a0S3o00001IRsI9,Office Live Stream,2021-04-17,,,,,,,,,,,,,False,False,"admin — Office Live Stream, infrastructure"
 a0S3o00001IYPd2,Rhiannon Giddens with Francesco Turrisi,2021-02-12,Giddens,Complete,,Prestige,Contemporary,World/Crossover,,Prestige,,,,,False,True,
 a0S3o00001IYPD9,A Chanticleer Christmas,2020-12-14,CA,Complete,,Standard,Choral,Vocal,,Standard,,,,,False,True,
 a0S3o00001JujEy,The Worcester Chorus: Handel Messiah '21,2020-12-13,Mechanics Hall,Complete,Concert,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Mid,500.0,False,True,
@@ -177,12 +177,12 @@ a0S3o00001IBAxP,Final VOD Test,2020-09-12,,,,,,,,,,,,,False,False,test/do-not-us
 a0S3o00001IAuVa,Hallelujah Chorus (test),2020-09-08,,,,,,,,,,,,,False,False,test/do-not-use event
 a0S3o00001IAQ9R,Chamber Music Society of Lincoln Center: Brandenburg,2020-09-02,Lincoln Center,Complete,,Standard,Classical,Chamber,,Standard,,,,,False,True,
 a0S3o00001I9Ypv,Chamber Music Society of Lincoln Center?s Front Row: National,2020-08-22,Lincoln Center,Complete,,Standard,Classical,Chamber,,Standard,,,,,False,True,
-a0Sd000000VoHve,Mechanics Hall GA Template,2020-05-13,,,,,,,,,,,,,True,True,
+a0Sd000000VoHve,Mechanics Hall GA Template,2020-05-13,,,,,,,,,,,,,False,False,venue-config template (system entry)
 a0S0V00001FuiRT,2019-2020 Subscriptions,2020-05-09,,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0S0V00001G0CU4,Chorus: On Broadway,2020-05-08,JMAC,Canceled,,Standard,Choral,Chor Accomp,,Chorus,,,,200.0,False,False,EventStatus=Canceled
 a0S0V00001Fw06J,Chineke! Orchestra,2020-04-25,Mechanics Hall,Postponed,,Standard,Classical,Orchestra,,Standard,,,Mid,1000.0,False,False,EventStatus=Postponed
 a0S0V00001FvyeJ,Jeremy Denk recital,2020-04-05,,Canceled,,Standard,Classical,Piano,,Standard,,,,,False,False,EventStatus=Canceled
-a0Sd000000St1xm,Hanover Theatre Template: Price Levels (no sub seating),2020-04-01,,,,,,,,,,,,,True,True,
+a0Sd000000St1xm,Hanover Theatre Template: Price Levels (no sub seating),2020-04-01,,,,,,,,,,,,,False,False,venue-config template (system entry)
 a0S0V00001Fvx7d,Chorus: Brahms Requiem,2020-03-27,Mechanics Hall,Postponed,,Standard,Choral,Chor Accomp,,Chorus,,,Mid,1000.0,False,False,EventStatus=Postponed
 a0S0V00001Fw7Se,Ilya Yakushev recital,2020-03-21,,Canceled,,Standard,Classical,Piano,,Standard,,,,,False,False,EventStatus=Canceled
 a0S0V00001FwGHK,Russian Ballet: Giselle,2020-03-13,,Canceled,,Standard,Dance,Ballet,Russian Ballet,Standard,,,,,False,False,EventStatus=Canceled
@@ -192,7 +192,7 @@ a0S0V00001FwbzM,Siberian State Symphony,2020-02-21,Mechanics Hall,Canceled,,Stan
 a0S0V00001Fvzpw,Ukraine National Symphony,2020-02-14,Mechanics Hall,Complete,Concert,Headliner,Classical,Orchestra,Ukraine,Headliner,,,Full,,False,True,
 a0S0V00001Fw7Qw,Apollo's Fire: Sugarloaf,2020-01-26,Tuckerman Hall,Complete,Concert,Prestige,Contemporary,Americana,Apollo,Prestige,,,,,False,True,
 a0S0V00001FvzXn,Jazz at Lincoln Center,2020-01-12,Mechanics Hall,Complete,Concert,Headliner,Contemporary,Jazz,Wynton,Headliner,,,Table,1027.0,False,True,
-a0Sd0000003hFen,CD sales,2020-01-01,CD salesete,Complete,,,,,,,,,,,True,True,
+a0Sd0000003hFen,CD sales,2020-01-01,CD salesete,Complete,,,,,,,,,,,False,False,"admin — CD sales, not a real event"
 a0S0V00001Gw5JH,Welcome Yule! Worcester Chorus Women's Ensemble,2019-12-22,Trinity Lutheran,Complete,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
 a0S0V00001FvzT7,Chorus: Handel Messiah '19,2019-12-07,Mechanics Hall,Complete,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
 a0S0V00001Fw0Zu,Dance Theatre of Harlem,2019-11-15,The Hanover Theatre,Complete,Concert,Headliner,Dance,Modern Dance,DTH,Headliner,,,,,False,True,
@@ -241,7 +241,7 @@ a0S0V00000ncg3u,Helsingborg Symphony,2018-02-14,Mechanics Hall,Complete,Concert,
 a0S0V00000ncfZ1,Dinnerstein & A Far Cry,2018-02-11,Mechanics Hall,Complete,Concert,Prestige,Classical,Chamber,Dinnerstein,Prestige,,,Full,,False,True,
 a0S0V00000ntdJt,Garrick Ohlsson,2018-01-27,Mechanics Hall,Complete,Concert,Prestige,Classical,Piano,,Prestige,,,Full,,False,True,
 a0S0V00000ntdFr,Messiah 2017,2017-12-02,Mechanics Hall,Complete,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
-a0S0V00000wWQAj,Socket,2017-11-28,,Complete,,,,,,,,,,,True,True,
+a0S0V00000wWQAj,Socket,2017-11-28,,Complete,,,,,,,,,,,False,False,"admin — Socket, not a real event"
 a0S0V00000ntayP,Britten War Requiem,2017-11-12,Mechanics Hall,Complete,Concert,Headliner,Choral,Chor Orch,WC Orch,Headliner,,,Full,,False,True,
 a0S0V00000ntSkZ,Gil Shaham,2017-10-22,Mechanics Hall,Complete,Concert,Prestige,Classical,Violin,,Prestige,,,Full,,False,True,
 a0S0V00000ntSeC,Martial Artists & Acrobats,2017-10-21,Mechanics Hall,Complete,Concert,Standard,Dance,World/Crossover,,Standard,,,Full,,False,True,
@@ -255,7 +255,7 @@ a0Sd000000VpFNm,Yakushev recital,2017-04-22,Tuckerman Hall,Complete,Concert,Stan
 a0Sd000000VpFHo,Frank & Tetzlaff,2017-04-21,Tuckerman Hall,Complete,Concert,Standard,Classical,Chamber,,Standard,,,,,False,True,
 a0Sd000000VpFCU,Frank & Tetzlaff 2,2017-04-21,Tuckerman Hall,Complete,Concert,Standard,Classical,Chamber,,Standard,,,,,False,True,
 a0Sd000000StI80,Sergey Antonov,2017-04-20,Wamsworks,Complete,Concert,Standard,Classical,Cello,,Standard,,,,,False,True,
-a0Sd000000St2dd,Hanover Theatre Template (with sub seating thru 2019),2017-04-14,,Complete,,,, ,,,,,,,True,True,
+a0Sd000000St2dd,Hanover Theatre Template (with sub seating thru 2019),2017-04-14,,Complete,,,, ,,,,,,,False,False,venue-config template (system entry)
 a0Sd000000St1pi,Cinderella,2017-04-14,Hanover Theatre,Complete,Concert,Headliner,Dance,Ballet,Russian Ballet,Headliner,Free,,,,False,True,
 a0Sd000000VpEjr,Lara St John,2017-04-07,Brooks Hall,Complete,Concert,Standard,Classical,Vocal,,Standard,,,,,False,True,
 a0Sd000000StIS5,Latitude 41,2017-04-01,Shapiro Hall,Complete,Concert,Standard,Classical,Chamber,,Standard,,,,,False,True,
@@ -273,7 +273,7 @@ a0Sd000000VpIGe,Igudesman & Joo,2016-11-13,Mechanics Hall,Complete,Concert,Stand
 a0Sd000000VoI2p,Worc. Chorus: Beatles,2016-11-04,Wamsworks,Complete,Concert,Standard,Choral,Chor Accomp,,Chorus,,,,300.0,False,True,
 a0Sd000000SszFd,Joshua Bell in Recital,2016-10-29,Mechanics Hall,Complete,Concert,Headliner,Classical,Violin,Bell,Headliner,,,Full,,False,True,
 a0Sd000000SszTz,Patti LuPone,2016-09-20,Mechanics Hall,Complete,Concert,Headliner,Contemporary,Broadway,,Headliner,,,Table,1027.0,False,True,
-a0Sd000000Sprtg,Mechanics Hall PYOS Template (sub seating 2019),2016-06-01,,,,,,,,,,,,,True,True,
+a0Sd000000Sprtg,Mechanics Hall PYOS Template (sub seating 2019),2016-06-01,,,,,,,,,,,,,False,False,venue-config template (system entry)
 a0Sd0000003h7Ih,2015-2016 Subscriptions,2016-05-30,,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0Sd0000003ilY9,Handel & Haydn Chamber,2016-05-05,First Unitarian,Complete,Concert,Headliner,Classical,Chamber,H+H,Headliner,,,,,False,True,
 a0Sd000000FhXKU,H+H Chamber Players,2016-05-05,First Unitarian,Complete,Concert,Headliner,Classical,Chamber,,Headliner,,,,,False,True,

@@ -29,17 +29,31 @@ CLASS_OUT = 'event_classification.csv'
 INSTANCE_OVERRIDES_OUT = 'instance_overrides.csv'
 AUDIT_OUT = 'migration_audit.csv'
 
-# Subscription / placeholder detection (same regex as the new pipeline would use)
-PLACEHOLDER_PAT = re.compile(r'(?:subscription|pick later|placeholder|^pick \d)', re.I)
+# Subscription / placeholder detection (same regex as the new pipeline would use).
+# 'voucher' catches "The Complete Bach Vouchers" — voucher bookkeeping entries
+# are subscription-type and not real performance events.
+PLACEHOLDER_PAT = re.compile(r'(?:subscription|pick later|placeholder|^pick \d|voucher)', re.I)
 
 # Test / do-not-use detection — events marked "test" or "do not use" anywhere
 # in the name are infrastructure/dev entries that shouldn't drive analytics.
 TEST_DNU_PAT = re.compile(r'\b(?:test|do\s*not\s*use)\b', re.I)
 
+# System / template detection — venue-config templates stored as pseudo-events
+# in the manifest for pricing/seating tooling. Not real performances.
+SYSTEM_PAT = re.compile(r'\btemplate\b', re.I)
+
 # Per-EventId manual exclusions that can't be pattern-detected. Extend as
 # needed; each entry is EventId → notes text written into event_classification.
 MANUAL_EXCLUSIONS = {
     'a0S3o00001JVPsp': 'COVID PYOS - distancing-constrained capacity, demand uncapped (Trey McLaughlin)',
+    # Admin / non-concert entries that can't be pattern-detected
+    'a0SVU000002wC65': 'placeholder — Beethoven Circle, 2199-12-31 date, not a real event',
+    'a0SVU000002b2Eb': 'admin — Annual Meeting 2025',
+    'a0Sd0000000BMkp': 'admin — VIP Drink Ticket, not a real event',
+    'a0S3o00001HaORE': 'admin — Future Concert Credit, not a real event',
+    'a0S3o00001IRsI9': 'admin — Office Live Stream, infrastructure',
+    'a0Sd0000003hFen': 'admin — CD sales, not a real event',
+    'a0S0V00000wWQAj': 'admin — Socket, not a real event',
 }
 
 # Columns that live at EventId grain
@@ -107,11 +121,12 @@ def build_eventid_classification(em, venues_df):
     # include_in_analytics + notes
     is_placeholder = out['EventName'].astype(str).str.contains(PLACEHOLDER_PAT, na=False)
     is_test_dnu   = out['EventName'].astype(str).str.contains(TEST_DNU_PAT, na=False)
+    is_system     = out['EventName'].astype(str).str.contains(SYSTEM_PAT, na=False)
     is_cancelled  = out['EventStatus'].isin(['Canceled', 'Postponed'])
     is_vista_phil = out['EventName'].astype(str).str.contains(r'vista phil', case=False, na=False, regex=True)
     is_manual     = out['EventId'].isin(MANUAL_EXCLUSIONS)
 
-    out['include_in_analytics'] = ~(is_placeholder | is_test_dnu | is_cancelled | is_vista_phil | is_manual)
+    out['include_in_analytics'] = ~(is_placeholder | is_test_dnu | is_system | is_cancelled | is_vista_phil | is_manual)
 
     def _notes(row):
         reasons = []
@@ -120,6 +135,8 @@ def build_eventid_classification(em, venues_df):
             reasons.append('subscription/placeholder')
         if TEST_DNU_PAT.search(name):
             reasons.append('test/do-not-use event')
+        if SYSTEM_PAT.search(name):
+            reasons.append('venue-config template (system entry)')
         if row['EventStatus'] in ('Canceled', 'Postponed'):
             reasons.append(f"EventStatus={row['EventStatus']}")
         if 'vista phil' in name.lower():
