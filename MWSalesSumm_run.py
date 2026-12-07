@@ -106,11 +106,9 @@ logger.info('Mode: %s  Source: %s', 'anonymized' if anonymized else 'full', sour
 
 
 def main(manifest_file, sales_file, regions_file, output_file):
-    """Orchestrate stage-1 processing: load manifest + sales, produce DataMerge + Patrons."""
+    """Orchestrate stage-1 processing: load sales + event catalog, produce DataMerge + Patrons."""
     if not anonymized:
         logger.info('Using full dataset')
-
-        event_df = mw.load_event_manifest(manifest_file, logger)
 
         # Source adapter converts a vendor ticket export to the canonical schema
         # (see canonical_schema.py). Default source is salesforce_mw.
@@ -124,6 +122,12 @@ def main(manifest_file, sales_file, regions_file, output_file):
                                                      chorus_file,
                                                      board_file,
                                                      logger)
+
+        # Build event catalog from the three-table structure (venues.csv,
+        # event_classification.csv, instance_overrides.csv) + the sales frame.
+        # Replaces load_event_manifest; produces the equivalent event_df shape.
+        from sources.event_catalog import load_event_catalog
+        event_df = load_event_catalog(sales_df, logger)
 
         # Merge sales with event attributes
         sales_events_df = mw.combine_sales_and_events(sales_df,

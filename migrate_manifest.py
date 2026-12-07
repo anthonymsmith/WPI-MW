@@ -58,6 +58,7 @@ MANUAL_EXCLUSIONS = {
 
 # Columns that live at EventId grain
 EVENTID_LEVEL = [
+    'EventType',
     'EventLoB', 'EventClass', 'EventGenre', 'EventSubGenre',
     'EventRepeat', 'PriceTier', 'Pricing', 'FestivalRole',
     'VenueConfig', 'EventCapacity',
@@ -71,6 +72,11 @@ def load_manifest():
     em = pd.read_excel(MANIFEST, sheet_name='EventManifest')
     em.columns = [str(c).strip() for c in em.columns]
     em = em.rename(columns={'Venue Type': 'VenueType'})
+    # Normalize EventType case ('virtual' → 'Virtual')
+    if 'EventType' in em.columns:
+        em['EventType'] = em['EventType'].astype(str).str.strip().str.title().where(
+            em['EventType'].notna(), None
+        )
     return em
 
 
