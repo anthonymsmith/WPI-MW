@@ -66,6 +66,38 @@ _SF_TO_CANONICAL = {
 }
 
 
+# Instance-level EventId remapping: certain older-era InstanceIds share an
+# EventId with a Live performance but are actually different events (virtual
+# streaming). Remapping them to a synthetic EventId lets them be classified
+# separately in event_classification.csv (as their own Virtual event) rather
+# than relying on per-instance EventType overrides. The synthetic EventId
+# must have a matching row in event_classification.csv.
+_INSTANCE_EVENT_REMAP = {
+    # WC Handel Messiah '21 virtual instances — share EventId a0S3o00001JujEy
+    # with the Live 12/4/2021 performance in SF. Remapped to synthetic EventId
+    # so they join the recurring "Virtual Messiah" series in classification
+    # (alongside Messiah Livestream 2024/2025, Messiah On Demand 2025, etc.).
+    'a0F3o00000nij6O': 'a0S3o00001JujEy_V',  # Live Stream: 12/4/2021 at 8:00 PM
+    'a0F3o00000nima0': 'a0S3o00001JujEy_V',  # On Demand: Dec 6-31, 2021
+}
+
+
+def _remap_instance_event_ids(sales_df, logger):
+    """Rewrite EventId_sales for InstanceIds in _INSTANCE_EVENT_REMAP."""
+    if not _INSTANCE_EVENT_REMAP:
+        return sales_df
+    remap_target = sales_df['InstanceId_sales'].map(_INSTANCE_EVENT_REMAP)
+    mask = remap_target.notna()
+    n = int(mask.sum())
+    if n:
+        sales_df.loc[mask, 'EventId_sales'] = remap_target[mask]
+        logger.info(
+            'Remapped %s sales rows to synthetic EventIds (%s InstanceIds configured)',
+            f'{n:,}', len(_INSTANCE_EVENT_REMAP)
+        )
+    return sales_df
+
+
 def _repair_sf_export(sales_file, logger):
     """Repair extended-ASCII field-boundary corruption in the Salesforce CSV export.
 
@@ -143,6 +175,9 @@ def load(sales_file, yearsOfData, logger):
     logger.debug(f'Raw sales file: {sales_df.shape}')
 
     sales_df = sales_df.rename(columns=_SF_TO_CANONICAL)
+
+    # Remap specific InstanceIds to synthetic EventIds (see _INSTANCE_EVENT_REMAP).
+    sales_df = _remap_instance_event_ids(sales_df, logger)
 
     # Date dtype conversions the pipeline downstream relies on
     sales_df['OrderModifiedDate'] = pd.to_datetime(sales_df['OrderModifiedDate'], errors='coerce')

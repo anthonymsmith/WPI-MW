@@ -18,7 +18,12 @@ Capacity resolution chain (first non-null wins):
 
 Rows with include_in_analytics=False in event_classification are
 filtered out before return — subscription placeholders, canceled events,
-test entries, admin stubs, etc.
+test entries, admin stubs, etc. Instance-level include_in_analytics in
+instance_overrides.csv additionally drops individual InstanceIds for
+non-performance rows inside otherwise-real events (rehearsals, previews,
+receptions, "do not use" test instances). load_event_catalog returns
+(event_df, excluded_instance_ids) so the caller can drop matching sales
+rows before downstream merges.
 
 Future events — EventIds present in event_classification but with no
 matching sales data — are emitted with a synthesized InstanceId = f"{EventId}::planned"
@@ -149,6 +154,7 @@ def load_event_catalog(sales_df, logger):
     event_df = pd.concat([past, future], ignore_index=True)
 
     # --- Apply instance-level overrides where present ---
+    excluded_instance_ids = set()
     if len(overrides):
         existing_cols = [c for c in _INSTANCE_OVERRIDE_COLS if c in overrides.columns]
         if existing_cols:
@@ -159,6 +165,19 @@ def load_event_catalog(sales_df, logger):
                 ov = event_df[c + '__ov']
                 event_df[c] = ov.combine_first(event_df[c])
                 event_df.drop(columns=[c + '__ov'], inplace=True)
+
+        # Instance-level include_in_analytics: drop specific non-performance
+        # InstanceIds (rehearsals, previews, receptions, "do not use" tests).
+        if 'include_in_analytics' in overrides.columns:
+            excluded = overrides[overrides['include_in_analytics'].astype(str).str.lower() == 'false']
+            excluded_instance_ids = set(excluded['InstanceId'].dropna())
+            if excluded_instance_ids:
+                before = len(event_df)
+                event_df = event_df[~event_df['InstanceId'].isin(excluded_instance_ids)]
+                logger.info(
+                    'Instance-level exclusions: dropped %s event-catalog rows (%s InstanceIds)',
+                    before - len(event_df), len(excluded_instance_ids)
+                )
 
     # --- Capacity fallback: fill blank EventCapacity from venue default ---
     venue_cap = dict(zip(venues['EventVenue'], venues['default_capacity']))
@@ -211,4 +230,4 @@ def load_event_catalog(sales_df, logger):
         'Event catalog built: %s rows (%s past/current, %s future).',
         f'{len(event_df):,}', f'{len(past):,}', f'{len(future):,}',
     )
-    return event_df
+    return event_df, excluded_instance_ids

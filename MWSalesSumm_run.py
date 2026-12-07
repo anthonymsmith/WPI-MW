@@ -126,8 +126,17 @@ def main(manifest_file, sales_file, regions_file, output_file):
         # Build event catalog from the three-table structure (venues.csv,
         # event_classification.csv, instance_overrides.csv) + the sales frame.
         # Replaces load_event_manifest; produces the equivalent event_df shape.
+        # Returns excluded_instance_ids for instance-level exclusions.
         from sources.event_catalog import load_event_catalog
-        event_df = load_event_catalog(sales_df, logger)
+        event_df, excluded_instance_ids = load_event_catalog(sales_df, logger)
+
+        # Drop sales rows for instance-level exclusions (rehearsals, previews,
+        # receptions, "do not use" tests) so they don't flow into DataMerge.
+        if excluded_instance_ids:
+            before = len(sales_df)
+            sales_df = sales_df[~sales_df['InstanceId_sales'].isin(excluded_instance_ids)].copy()
+            logger.info('Dropped %s sales rows for instance-level exclusions',
+                        f'{before - len(sales_df):,}')
 
         # Merge sales with event attributes
         sales_events_df = mw.combine_sales_and_events(sales_df,
