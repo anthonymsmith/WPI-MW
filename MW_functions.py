@@ -125,9 +125,13 @@ def sales_initial_prep(df, logger):
     df['EventName_sales'] = df['EventName_sales'].astype(str)
     df['EventInstance_sales'] = df['EventInstance_sales'].astype(str)
 
-    # Remove test events and instances
-    df = df.loc[~df['EventName_sales'].str.contains(' test', case=False)]
-    df = df.loc[~df['EventInstance_sales'].str.contains(' test', case=False)]
+    # Remove test events and instances. Word-boundary regex catches "Test"
+    # anywhere in the name — leading, trailing, and parenthesized —
+    # which the previous leading-space filter missed (e.g.
+    # "Hallelujah Chorus (test)").
+    _test_pat = r'\btest\b'
+    df = df.loc[~df['EventName_sales'].str.contains(_test_pat, case=False, regex=True, na=False)]
+    df = df.loc[~df['EventInstance_sales'].str.contains(_test_pat, case=False, regex=True, na=False)]
 
     logger.info(f'Initial sales prep complete. Execution Time: {_elapsed(start)}')
     return df
