@@ -32,6 +32,16 @@ AUDIT_OUT = 'migration_audit.csv'
 # Subscription / placeholder detection (same regex as the new pipeline would use)
 PLACEHOLDER_PAT = re.compile(r'(?:subscription|pick later|placeholder|^pick \d)', re.I)
 
+# Test / do-not-use detection — events marked "test" or "do not use" anywhere
+# in the name are infrastructure/dev entries that shouldn't drive analytics.
+TEST_DNU_PAT = re.compile(r'\b(?:test|do\s*not\s*use)\b', re.I)
+
+# Per-EventId manual exclusions that can't be pattern-detected. Extend as
+# needed; each entry is EventId → notes text written into event_classification.
+MANUAL_EXCLUSIONS = {
+    'a0S3o00001JVPsp': 'COVID PYOS - distancing-constrained capacity, demand uncapped (Trey McLaughlin)',
+}
+
 # Columns that live at EventId grain
 EVENTID_LEVEL = [
     'EventLoB', 'EventClass', 'EventGenre', 'EventSubGenre',
@@ -95,20 +105,26 @@ def build_eventid_classification(em, venues_df):
 
     # include_in_analytics + notes
     is_placeholder = out['EventName'].astype(str).str.contains(PLACEHOLDER_PAT, na=False)
-    is_cancelled = out['EventStatus'].isin(['Canceled', 'Postponed'])
+    is_test_dnu   = out['EventName'].astype(str).str.contains(TEST_DNU_PAT, na=False)
+    is_cancelled  = out['EventStatus'].isin(['Canceled', 'Postponed'])
     is_vista_phil = out['EventName'].astype(str).str.contains(r'vista phil', case=False, na=False, regex=True)
+    is_manual     = out['EventId'].isin(MANUAL_EXCLUSIONS)
 
-    out['include_in_analytics'] = ~(is_placeholder | is_cancelled | is_vista_phil)
+    out['include_in_analytics'] = ~(is_placeholder | is_test_dnu | is_cancelled | is_vista_phil | is_manual)
 
     def _notes(row):
         reasons = []
         name = str(row['EventName']) if pd.notna(row['EventName']) else ''
         if PLACEHOLDER_PAT.search(name):
             reasons.append('subscription/placeholder')
+        if TEST_DNU_PAT.search(name):
+            reasons.append('test/do-not-use event')
         if row['EventStatus'] in ('Canceled', 'Postponed'):
             reasons.append(f"EventStatus={row['EventStatus']}")
         if 'vista phil' in name.lower():
             reasons.append('non-MW (Groton Hill production)')
+        if row['EventId'] in MANUAL_EXCLUSIONS:
+            reasons.append(MANUAL_EXCLUSIONS[row['EventId']])
         return '; '.join(reasons) if reasons else ''
     out['notes'] = out.apply(_notes, axis=1)
 
@@ -216,6 +232,15 @@ def main():
     em = load_manifest()
     print(f"Loaded manifest: {len(em)} rows, {em['EventId'].nunique()} unique EventIds, "
           f"{em['InstanceId'].nunique()} unique InstanceIds")
+
+    # Orphan rows with no EventId — they can't be migrated to the EventId-keyed
+    # classification table. Usually free/door-sale side events not tracked in
+    # Salesforce (small-venue BACHtoberfest sessions, non-MW guest spots).
+    orphan = em[em['EventId'].isna()]
+    if len(orphan):
+        print(f"\nOrphan manifest rows (EventId=NaN, no SF link — dropped by migration):")
+        print(f"  {len(orphan)} rows across {orphan['EventName'].nunique()} distinct names")
+        print(orphan[['EventName', 'EventVenue', 'EventDate', 'EventStatus']].drop_duplicates().to_string(index=False))
     print()
 
     venues_df = build_venues_table(em)

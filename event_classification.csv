@@ -38,7 +38,7 @@ a0S0V000016pFGS,"Christian Scott, Soul Rebels",Mechanics Hall,Complete,Concert,M
 a0S0V000016pFZK,Chorus: Bach's Magnificat,Mechanics Hall,Complete,Concert,Standard,Choral,Chor Orch,WC Orch,Chorus,,,Full,,True,
 a0S0V000016pFb6,Czech National Symphony,Mechanics Hall,Complete,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,True,
 a0S0V000016pFdM,Bach Keyboard Festival,Mechanics Hall,Complete,Concert,Standard,Classical,Chamber,,Standard,,,Full,,True,
-a0S0V000016pFga,Swan Lake 2018 (do not use),,,,,,,,,,,,,True,
+a0S0V000016pFga,Swan Lake 2018 (do not use),,,,,,,,,,,,,False,test/do-not-use event
 a0S0V000016pFk3,Swan Lake 2019,The Hanover Theatre,Complete,Concert,Headliner,Dance,Ballet,Russian Ballet,Headliner,,,,,True,
 a0S0V000016pKap,2018-2019 Subscriptions,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0S0V000016pNKf,Pick Later PLACEHOLDER 18-19,,Subscription,,,,,,,,,,,False,subscription/placeholder
@@ -74,16 +74,16 @@ a0S3o00001Hd0PA,Pick Later Placeholder 20-21 Premium,,Subscription,,,,,,,,,,,Fal
 a0S3o00001HeCJB,Joshua Bell with Alessio Bax,Bell,Complete,,Headliner,Classical,Violin,,Headliner,,,,,True,
 a0S3o00001I9Ypv,Chamber Music Society of Lincoln Center?s Front Row: National,Lincoln Center,Complete,,Standard,Classical,Chamber,,Standard,,,,,True,
 a0S3o00001IAQ9R,Chamber Music Society of Lincoln Center: Brandenburg,Lincoln Center,Complete,,Standard,Classical,Chamber,,Standard,,,,,True,
-a0S3o00001IAuVa,Hallelujah Chorus (test),,,,,,,,,,,,,True,
-a0S3o00001IAyeF,Hallelujah TEST,,,,,,,,,,,,,True,
-a0S3o00001IBAxP,Final VOD Test,,,,,,,,,,,,,True,
+a0S3o00001IAuVa,Hallelujah Chorus (test),,,,,,,,,,,,,False,test/do-not-use event
+a0S3o00001IAyeF,Hallelujah TEST,,,,,,,,,,,,,False,test/do-not-use event
+a0S3o00001IBAxP,Final VOD Test,,,,,,,,,,,,,False,test/do-not-use event
 a0S3o00001IBBkc,Simone Dinnerstein Recital,Mechanics Hall,Complete,AiR,Prestige,Classical,Piano,,AiR,,,Virtual,300.0,True,
 a0S3o00001IBBq5,Asiya Korepanova: Liszt's Etudes,Mechanics Hall,Complete,,Standard,Classical,Piano,,Standard,,,Virtual,300.0,True,
 a0S3o00001IBL05,Lawrence Brownlee,JMAC,Complete,,Mission,Classical,Vocal,,Mission,,,,120.0,True,
 a0S3o00001IBLO3,Boston Brass in concert,Mechanics Hall,Complete,,Standard,Classical,Brass,,Standard,,,Virtual,300.0,True,
 a0S3o00001IBO6G,Subscription Refund,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0S3o00001IPX9J,Mozart Requiem,Mechanics Hall,Complete,,Standard,Choral,Vocal,,Standard,,,Virtual,500.0,True,
-a0S3o00001IR2n5,Live Stream Office Test,,,,,,,,,,,,,True,
+a0S3o00001IR2n5,Live Stream Office Test,,,,,,,,,,,,,False,test/do-not-use event
 a0S3o00001IRsI9,Office Live Stream,,,,,,,,,,,,,True,
 a0S3o00001IYDxA,Virtual Messiah Sing,Mechanics Hall,Complete,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,1000.0,True,
 a0S3o00001IYPD9,A Chanticleer Christmas,CA,Complete,,Standard,Choral,Vocal,,Standard,,,,,True,
@@ -94,7 +94,7 @@ a0S3o00001JFgL7,Women's Ensemble Holiday 2023,Trinity Lutheran,Complete,Concert,
 a0S3o00001JGW4D,American Spiritual Ensemble,Curtis Hall,Complete,Concert,Mission,Choral,Americana,ASE,Mission,,,,,True,
 a0S3o00001JH0YX,2023-2024 Subscriptions,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0S3o00001JUuAm,The Hot Sardines,Indian Ranch,Complete,Concert,Standard,Contemporary,Jazz,,Standard,,,,,True,
-a0S3o00001JVPsp,Trey McLaughlin & The Sounds of Zamar,The Hanover Theatre,Complete,Concert,Mission,Contemporary,Americana,,Mission,,,,800.0,True,
+a0S3o00001JVPsp,Trey McLaughlin & The Sounds of Zamar,The Hanover Theatre,Complete,Concert,Mission,Contemporary,Americana,,Mission,,,,800.0,False,"COVID PYOS - distancing-constrained capacity, demand uncapped (Trey McLaughlin)"
 a0S3o00001JWZO7,Esther Heideman: Unrestricted Travel,Mechanics Hall,Complete,,Standard,Classical,Vocal,,Standard,,,Virtual,200.0,True,
 a0S3o00001JWh3O,2021-2022 Subscriptions,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0S3o00001JWh97,Pick Later Placeholder 21-22,,Subscription,,,,,,,,,,,False,subscription/placeholder
@@ -245,7 +245,7 @@ a0SVU000003hPpR,Adam Birnbaum: Bach Meets Jazz,,Future,TCB,Standard,Bach,Chamber
 a0SVU000003k3qn,American Spiritual Ensemble: God's Trombones,Mechanics Hall,Future,Concert,Standard,Choral,Chor Orch,ASE,Chorus,,,,900.0,True,
 a0SVU000003kOjx,Choose Later Placeholder (8) 26-27,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0SVU000003kP3J,Choose Later Placeholder (4) 26-27,,Subscription,,,,,,,,,,,False,subscription/placeholder
-a0Sd0000000B8f2,Customer Service Test,,Subscription,,,,,,,,,,,True,
+a0Sd0000000B8f2,Customer Service Test,,Subscription,,,,,,,,,,,False,test/do-not-use event
 a0Sd0000000B8tl,Carmen - The Worcester Chorus,Mechanics Hall,Complete,Concert,Standard,Choral,Chor Opera,WC Orch,Chorus,,,Full,,True,
 a0Sd0000000B9JN,Warsaw Philharmonic,Mechanics Hall,Complete,Concert,Headliner,Classical,Orchestra,,Headliner,,,Full,,True,
 a0Sd0000000B9JX,National Symphony Orchestra of Cuba,Mechanics Hall,Complete,Concert,Prestige,Classical,Orchestra,,Prestige,,,Full,,True,
@@ -260,7 +260,7 @@ a0Sd0000000BEZs,Donated Subscription Tickets,,Subscription,,,,,,,,,,,False,subsc
 a0Sd0000000BFCE,Swan Lake - SEND TO HANOVER,The Hanover Theatre,Complete,Concert,Headliner,Dance,Ballet,Russian Ballet,Headliner,Free,,,,True,
 a0Sd0000000BGGL,2013-14 Subscriptions,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0Sd0000000BMkp,VIP Drink Ticket,DeteP,Complete,,,,,,,,,,,True,
-a0Sd0000000CRQM,[test event - do not use],,,,,,,,,,,,,True,
+a0Sd0000000CRQM,[test event - do not use],,,,,,,,,,,,,False,test/do-not-use event
 a0Sd0000000CRQR,Orpheus - Beethoven & Mehldau,Mechanics Hall,Complete,Concert,Headliner,Classical,Orchestra,,Headliner,,,Full,,True,
 a0Sd0000000CRQW,A Far Cry - Golijov & Beethoven,Mechanics Hall,Complete,Concert,Prestige,Classical,Chamber,,Prestige,,,Full,,True,
 a0Sd0000000CRQX,Messiah - Worcester Chorus,Mechanics Hall,Complete,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,True,
@@ -277,7 +277,7 @@ a0Sd0000000CRRF,Yakushev & NHSO - Berlioz & Rach.,Mechanics Hall,Complete,Concer
 a0Sd0000000CRRK,Worcester Chorus - Masterpieces,St Paul,Complete,Concert,Standard,Choral,Chor Opera,,Chorus,,,,,True,
 a0Sd0000000CVVm,Pick Later PLACEHOLDER,,Subscription,,,,,WCMS,,,,,,False,subscription/placeholder
 a0Sd0000003eoZx,Worcester Symphonic Project,Mechanics Hall,Complete,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,True,
-a0Sd0000003evV5,[test] do not use,,,,,,,,,,,,,True,
+a0Sd0000003evV5,[test] do not use,,,,,,,,,,,,,False,test/do-not-use event
 a0Sd0000003f0BG,Worcester Chorus,Mechanics Hall,Complete,Concert,Standard,Choral,Chor Accomp,,Chorus,,,Full,,True,
 a0Sd0000003fxnR,Beethoven's 9th Opening Night,Mechanics Hall,Complete,Concert,Headliner,Choral,Chor Orch,WC Orch,Headliner,,,Full,,True,
 a0Sd0000003g6HF,Sergey Antonov 1,Wamsworks,Complete,Concert,Standard,Classical,Cello,,Standard,,,,,True,
@@ -302,7 +302,7 @@ a0Sd0000003g6mz,Pick Later PLACEHOLDER 2014,,Subscription,,,,,,,,,,,False,subscr
 a0Sd0000003h7Ih,2015-2016 Subscriptions,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0Sd0000003h7Im,Pick Later PLACEHOLDER 2015,,Subscription,,,,,,,,,,,False,subscription/placeholder
 a0Sd0000003hFen,CD sales,CD salesete,Complete,,,,,,,,,,,True,
-a0Sd0000003iHQD,Wams Works Test Event [do not use],,,,,,,,,,,,,True,
+a0Sd0000003iHQD,Wams Works Test Event [do not use],,,,,,,,,,,,,False,test/do-not-use event
 a0Sd0000003iHY7,Bollywood Masala,Mechanics Hall,Complete,Concert,Mission,Contemporary,World/Crossover,,Mission,,,Full,,True,
 a0Sd0000003iHZy,Hugo Wolf,Wamsworks,Complete,Concert,Standard,Classical,Vocal,,Standard,,,,,True,
 a0Sd0000003iHu3,Americana - Worcester Chorus,Mechanics Hall,Complete,Concert,Standard,Choral,Chor Accomp,,Chorus,,,Full,,True,
