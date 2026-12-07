@@ -97,6 +97,7 @@ def build_eventid_classification(em, venues_df):
 
     name_map = em.dropna(subset=['EventId']).groupby('EventId').agg(
         EventName=('EventName', 'first'),
+        EventDate=('EventDate', 'min'),
         EventVenue=('EventVenue', 'first'),
         EventStatus=('EventStatus', lambda s: s.dropna().iloc[0] if s.dropna().size else None),
     ).reset_index()
@@ -140,15 +141,21 @@ def build_eventid_classification(em, venues_df):
 
     # Column order: identity → classification → capacity → exclusion metadata
     col_order = (
-        ['EventId', 'EventName', 'EventVenue', 'EventStatus']
+        ['EventId', 'EventName', 'EventDate', 'EventVenue', 'EventStatus']
         + [c for c in EVENTID_LEVEL if c in out.columns]
         + ['include_in_analytics', 'notes']
     )
-    return out[col_order]
+    # Sort by date so review-reading is chronological (newest first)
+    return out[col_order].sort_values('EventDate', ascending=False, na_position='last').reset_index(drop=True)
 
 
 def build_instance_overrides(em, class_df):
-    """For InstanceIds whose attributes differ from their EventId row."""
+    """For InstanceIds whose attributes differ from their EventId row.
+
+    Carries EventName + EventInstance + EventDate alongside the overrides
+    so the file reads cleanly in a human review — otherwise it's a wall
+    of opaque InstanceIds.
+    """
     class_lookup = class_df.set_index('EventId')
     rows = []
     for _, r in em.dropna(subset=['InstanceId']).iterrows():
@@ -169,11 +176,19 @@ def build_instance_overrides(em, class_df):
                 overrides[c] = instance_val
         if overrides:
             rows.append({
-                'InstanceId': r['InstanceId'],
+                'EventName': r.get('EventName'),
+                'EventInstance': r.get('EventInstance'),
+                'EventDate': r.get('EventDate'),
                 'EventId': eid,
+                'InstanceId': r['InstanceId'],
                 **overrides,
             })
-    return pd.DataFrame(rows)
+    out = pd.DataFrame(rows)
+    if len(out):
+        out = out.sort_values(['EventDate', 'EventName', 'EventInstance'],
+                              ascending=[False, True, True],
+                              na_position='last').reset_index(drop=True)
+    return out
 
 
 def audit_round_trip(em, venues_df, class_df, instance_df):
