@@ -179,6 +179,7 @@ def build_instance_overrides(em, class_df):
                 'EventName': r.get('EventName'),
                 'EventInstance': r.get('EventInstance'),
                 'EventDate': r.get('EventDate'),
+                'EventVenue': r.get('EventVenue'),
                 'EventId': eid,
                 'InstanceId': r['InstanceId'],
                 **overrides,
