@@ -6,7 +6,7 @@ capacity resolution chain.
 import pandas as pd
 import pytest
 
-from sources.event_catalog import (
+from arts_core.catalog.loader import (
     _auto_tag_new_event,
     _derive_season,
     _derive_event_type,

@@ -142,7 +142,7 @@ def main(config, output_file):
         # event_classification.csv, instance_overrides.csv) + the sales frame.
         # Replaces load_event_manifest; produces the equivalent event_df shape.
         # Returns excluded_instance_ids for instance-level exclusions.
-        from sources.event_catalog import load_event_catalog
+        from arts_core.catalog.loader import load_event_catalog
         event_df, excluded_instance_ids = load_event_catalog(sales_df, logger)
 
         # Drop sales rows for instance-level exclusions (rehearsals, previews,

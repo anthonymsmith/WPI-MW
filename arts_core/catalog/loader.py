@@ -118,7 +118,10 @@ def _append_missing_events_to_classification(sales_df, classes, logger):
     return augmented
 
 
-_HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+# Paths climb from arts_core/catalog/loader.py → repo root (3 levels).
+# Phase 1 TODO: these three CSV paths should move to ClientConfig so the
+# library doesn't hardcode paths relative to its own install location.
+_HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
 _VENUES    = os.path.join(_HERE, 'venues.csv')
 _CLASS     = os.path.join(_HERE, 'event_classification.csv')
 _OVERRIDES = os.path.join(_HERE, 'instance_overrides.csv')
