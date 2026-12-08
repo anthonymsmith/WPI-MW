@@ -126,6 +126,10 @@ def main(config, output_file):
         # Source-agnostic initial cleanup (AccountId hash, test-event filter, NA fills)
         sales_df = mw.sales_initial_prep(sales_df, logger)
 
+        # Client-specific sales normalization (venue name canonicalization etc.)
+        if config.hooks is not None:
+            sales_df = config.hooks.normalize_sales(sales_df, logger)
+
         # Determine venue and initial segments — roster file names come from config
         sales_df = mw.venue_and_attribute_processing(
             sales_df,

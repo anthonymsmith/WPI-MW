@@ -108,9 +108,10 @@ def venue_and_attribute_processing(sales_df, chorus_list_file, board_file, logge
         status applied from board_file.
     """
     start = perf_counter()
-    # Clean up venue names
+    # Clean up venue names — fill NaN with sentinel. Client-specific venue
+    # normalization moved to config.hooks.normalize_sales (called by main()
+    # before this function). Phase 0 step 3.
     sales_df['VenueName_sales'] = sales_df['VenueName_sales'].fillna('None')
-    sales_df.loc[sales_df['VenueName_sales'].str.contains("Mechanics"), 'VenueName_sales'] = 'Mechanics Hall'
 
     # Chorus members: from the chorus member list or from use of DUES discount
     chorus_members = set(pd.read_excel(chorus_list_file, usecols=['Account Name']).dropna()['Account Name'])

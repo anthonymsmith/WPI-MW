@@ -24,6 +24,7 @@ from forecast_config import (
     WEIGHTS,
     WORKING_DIR,
 )
+from mw_site_hooks import MWSiteHooks
 from sources.salesforce_mw import _INSTANCE_EVENT_REMAP
 
 
@@ -86,7 +87,10 @@ MW_CONFIG = ClientConfig(
     regions_file="regions_computed.csv",
     # geo_anchor = Worcester coords; add exact lat/lon when geo code moves out
 
-    # Donor tranches + hierarchy + hooks stay empty for now
+    # Site hooks — client-specific pre-processing
+    hooks=MWSiteHooks(),
+
+    # Donor tranches + hierarchy stay empty for now
     # (populated in Phase 1 when those modules are extracted)
 )
 
