@@ -27,7 +27,7 @@ a0SVU000003YORB,TCB: CONCORA 2026,10/24/26,WAMSworks,Future,Live,TCB,Standard,Ba
 a0SVU000003YOHV,TCB: Emi Ferguson: Flute Sonatas,10/23/26,WAMSworks,Future,Live,TCB,Standard,Bach,Chamber,Ferguson,TCB,,Side,,,True,True,
 a0SVU000003Vtw9,The Knights & Emanuel Ax,10/16/26,Mechanics Hall,Future,Live,Concert,Headliner,Classical,Orchestra,Knights,Headliner,,,,,False,True,
 a0SVU000003gT8j,2026-2027 Subscriptions,10/16/26,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
-a0SVU000004L6Pt,Season Launch Party: A Presentation on The Music Worcester Archives,9/28/26,Saint John's High School,Complete,Live,Concert,Mission,,,,Mission,Free,,,,True,True,"Auto-added; community/archives presentation (Mission class, likely Free). Not a concert; consider EventType=Misc if non-performance. Venue shortened from full SF name. REVIEW"
+a0SVU000004L6Pt,Season Launch Party: A Presentation on The Music Worcester Archives,9/28/26,Saint John's High School,Complete,Misc,Concert,Mission,,,,Mission,Free,,,,True,False,"Annual meeting (2026) — patron stewardship / archives presentation, free admission. Not a performance; excluded from analytics to match Annual Meeting 2025 handling."
 a0SVU000003gRA9,In Their Words & Voices: Everett McCorvey at AAS,6/16/26,American Antiquarian Society,Complete,Live,AiR,Mission,Choral,Vocal,In Their Words,AiR,,,,,True,True,Auto-added; AiR series event at AAS. Venue not yet in venues.csv — consider adding. REVIEW
 a0SVU000003kP3J,Choose Later Placeholder (4) 26-27,5/12/26,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0SVU000003kOjx,Choose Later Placeholder (8) 26-27,5/12/26,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
