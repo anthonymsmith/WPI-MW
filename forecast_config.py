@@ -37,18 +37,20 @@ LIFT_SHRINKAGE_K = 3.0
 WEIGHTS = {
     '19-20': 1.0,  # pre-pandemic
     '20-21': 0.3,  # pandemic — minimal programming
-    '21-22': 0.7,  # phased return, reduced capacity
+    '21-22': 0.4,  # still significantly distancing-constrained through spring 2022
+                   # (prior 0.7 was too generous — the season was ~40% operational)
     '22-23': 2.0,  # full return of normal audiences
     '23-24': 3.0,
     '24-25': 3.0,
+    '25-26': 3.0,  # most recent complete season
 }
 
 # ─── Target season + evaluation windows ───────────────────────────────────
-FORECAST_SEASON = '25-26'
+FORECAST_SEASON = '26-27'
 
 # Temporal-holdout evaluation seasons (each eval script trains on everything
 # before the target, predicts the target, computes MAPE/WAPE/Bias).
-EVAL_SEASONS = ['22-23', '23-24', '24-25']
+EVAL_SEASONS = ['23-24', '24-25', '25-26']
 
 # Full ordered season history — scaffolding for honest-eval loops and
 # calibration scripts that need to find the next season after an arbitrary
@@ -56,7 +58,7 @@ EVAL_SEASONS = ['22-23', '23-24', '24-25']
 ALL_SEASONS_ORDERED = [
     '14-15', '15-16', '16-17', '17-18', '18-19',
     '19-20', '20-21', '21-22', '22-23', '23-24',
-    '24-25', '25-26',
+    '24-25', '25-26', '26-27',
 ]
 
 

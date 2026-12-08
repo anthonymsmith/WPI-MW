@@ -152,7 +152,7 @@ a0S3o00001JvDRg,Martin Sexton,4/9/22,Mechanics Hall,Canceled,Live,,Standard,Cont
 a0S3o00001Ke5P8,Itzhak Perlman In Recital,3/27/22,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Violin,Itzhak,Marquee,,,Full,1200,False,True,
 a0S3o00001Ke6GQ,An Evening with Itzhak Perlman,3/26/22,The Hanover Theatre,Complete,Live,Concert,Headliner,Classical,Violin,Itzhak,Marquee,,,,,False,True,
 a0S3o00001JvDVO,Apollo's Fire '22,3/25/22,Tuckerman Hall,Complete,Live,Concert,Prestige,Classical,Chamber,Apollo,Prestige,,,,,False,True,
-a0S3o00001JvDNQ,The Worcester Chorus: Bach B-Minor Mass,3/19/22,Mechanics Hall,Complete,Live,Concert,Standard,Bach,Bach Monumental,Bach M-minor,Chorus,,,Mid,500,False,True,
+a0S3o00001JvDNQ,The Worcester Chorus: Bach B-Minor Mass,3/19/22,Mechanics Hall,Complete,Live,Concert,Headliner,Bach,Bach Monumental,Bach M-minor,Chorus,,,Mid,500,False,True,"B-Minor Mass is a Headliner-class canonical Bach work. The 2022 performance drew 318 tix at MH under COVID distancing — the low draw was operational (audience intentionally spread out, light expectations), not a demand signal. Class reflects the natural event shape; season weight 21-22=0.4 handles the training-time distortion."
 a0S3o00001JuilS,Swan Lake '22,2/25/22,The Hanover Theatre,Canceled,Live,,Headliner,Dance,Ballet,Russian Ballet,Headliner,,,,,False,False,EventStatus=Canceled
 a0S3o00001JvDLn,Polish Baltic Philharmonic,2/11/22,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0S3o00001JvDIU,The Knights with Aaron Diehl,1/14/22,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,Knights,Standard,,,Full,,False,True,
