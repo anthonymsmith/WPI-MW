@@ -14,7 +14,7 @@ imports from here yet.
 
 from pathlib import Path
 
-from client_config import ClientConfig
+from arts_core.config import ClientConfig
 from forecast_config import (
     ALL_SEASONS_ORDERED,
     EVAL_SEASONS,

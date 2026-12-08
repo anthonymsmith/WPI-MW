@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from client_config import ClientConfig
+from arts_core.config import ClientConfig
 
 
 def test_client_config_constructs_with_minimal_args():

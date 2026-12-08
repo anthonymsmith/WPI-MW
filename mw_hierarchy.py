@@ -19,7 +19,7 @@ Design notes:
     isn't appropriate.
 """
 
-from hierarchy import HierarchyBucket
+from arts_core.forecast.hierarchy import HierarchyBucket
 
 
 MW_HIERARCHY = [

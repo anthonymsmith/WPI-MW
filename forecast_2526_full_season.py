@@ -31,7 +31,7 @@ from forecast_artist_adjustment import apply_artist_adjustment
 from forecast_bucket_ci import apply_bucket_ci
 from forecast_comp_split import build_comp_rates, apply_comp_split
 from forecast_config import FORECAST_SEASON  # noqa: F401
-OUT_XLSX = "forecasting/Forecast_2526_FullSeason.xlsx"
+OUT_XLSX = f"forecasting/Forecast_{FORECAST_SEASON.replace('-', '')}_FullSeason.xlsx"
 
 NAVY        = "1A3A5C"
 NAVY_LIGHT  = "E8EDF2"

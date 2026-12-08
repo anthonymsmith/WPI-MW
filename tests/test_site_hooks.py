@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from site_hooks import SiteHooks, NoOpSiteHooks
+from arts_core.site_hooks import SiteHooks, NoOpSiteHooks
 
 
 def test_noop_hooks_pass_through_df(silent_logger):

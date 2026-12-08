@@ -2,7 +2,7 @@
 
 import pytest
 
-from hierarchy import HierarchyBucket
+from arts_core.forecast.hierarchy import HierarchyBucket
 
 
 def test_hierarchy_bucket_constructs_with_fields():
