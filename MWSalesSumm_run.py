@@ -20,18 +20,21 @@ Usage:
                                          [--source salesforce_mw]
 """
 import argparse
+import dataclasses
 import logging
 import os
 import sys
 from datetime import timedelta
+from pathlib import Path
 from time import perf_counter
 
 import MW_functions as mw
 import sources
+from mw_client_config import MW_CONFIG
 
-DEFAULT_DATA_DIR = '/Users/antho/Documents/WPI-MW'
-DEFAULT_SALES_FILE = 'SalesforceLatest.csv'
-DEFAULT_SOURCE = 'salesforce_mw'
+DEFAULT_DATA_DIR = str(MW_CONFIG.working_dir)
+DEFAULT_SALES_FILE = MW_CONFIG.sales_file
+DEFAULT_SOURCE = MW_CONFIG.source
 
 
 def _parse_args(argv=None):
@@ -55,19 +58,26 @@ def _parse_args(argv=None):
 
 
 args = _parse_args()
-data_dir = args.data_dir
+
+# Build the active config by overlaying CLI args on MW_CONFIG. Anything
+# not CLI-exposed (season weights, roster files, geo, etc.) stays at its
+# MW_CONFIG default. In Phase 1, main() reads from config throughout.
+config = dataclasses.replace(
+    MW_CONFIG,
+    working_dir=Path(args.data_dir),
+    sales_file=args.sales_file,
+    source=args.source,
+)
 anonymized = args.anonymize
-sales_file = args.sales_file
-source = args.source
 numeric_level = getattr(logging, args.log_level.upper())
 
-os.chdir(data_dir)
+os.chdir(str(config.working_dir))
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 if not logger.handlers:
-    f_handler = logging.FileHandler(os.path.join(data_dir, 'sales.log'), mode='w')
+    f_handler = logging.FileHandler(os.path.join(str(config.working_dir), 'sales.log'), mode='w')
     f_handler.setFormatter(logging.Formatter('%(asctime)s - %(lineno)s - %(levelname)s - %(message)s'))
     f_handler.setLevel(logging.DEBUG)
     logger.addHandler(f_handler)
@@ -77,51 +87,52 @@ if not logger.handlers:
     c_handler.setLevel(numeric_level)
     logger.addHandler(c_handler)
 
-# input file names (event catalog = venues.csv + event_classification.csv + instance_overrides.csv,
-# read directly by sources/event_catalog.py — no filename variable needed here)
-chorus_file   = 'Worcester Chorus current members.xlsx'  # Chorus members (manual)
-regions_file  = 'regions_computed.csv'          # Region mapping
-board_file    = 'BoardCorporators.csv'          # Board/corporators
-
-# output file names
+# Output / run constants — not yet config fields (Phase 1 candidates when
+# output paths get parameterized).
 output_file       = 'DataMerge.csv'
 anon_output_file  = 'anon_' + output_file
 rates_file        = 'RetChurnRates.csv'
 patrons_file      = 'Patrons.csv'
 
-# Static parameters
-usps_userid         = '3MUSIC10O3813'
 RFMScoreThreshold   = 0      # RFM score below which we don't look up lat/long
 # Geocoding disabled by default — ZIP-based region assignment is sufficient for
 # current regional views. Flip to True (and export GOOGLE_GEOCODE_API_KEY) to
 # re-enable Lat/Long lookup.
 GetLatLong          = False
-yearsOfData         = 15     # transaction history to keep
 new_threshold       = 250    # days since First Event for "New"
 reengaged_threshold = 2.5    # years since previous event for "Returning"
 
-logger.info('Input files:  %s, %s', sales_file, regions_file)
+logger.info('Client: %s', config.client_name)
+logger.info('Input files:  %s, %s', config.sales_file, config.regions_file)
 logger.info('Output file:  %s', output_file)
-logger.info('Mode: %s  Source: %s', 'anonymized' if anonymized else 'full', source)
+logger.info('Mode: %s  Source: %s', 'anonymized' if anonymized else 'full', config.source)
 
 
-def main(sales_file, regions_file, output_file):
-    """Orchestrate stage-1 processing: load sales + event catalog, produce DataMerge + Patrons."""
+def main(config, output_file):
+    """Orchestrate stage-1 processing: load sales + event catalog, produce DataMerge + Patrons.
+
+    Takes a ClientConfig instance. In Phase 1, this becomes the only
+    argument (output paths move onto config too) and the logic moves into
+    arts-core/pipelines/stage1.py.
+    """
     if not anonymized:
         logger.info('Using full dataset')
 
         # Source adapter converts a vendor ticket export to the canonical schema
         # (see canonical_schema.py). Default source is salesforce_mw.
-        sales_df = sources.load(source, sales_file, yearsOfData, logger)
+        sales_df = sources.load(config.source, config.sales_file,
+                                config.years_of_data, logger)
 
         # Source-agnostic initial cleanup (AccountId hash, test-event filter, NA fills)
         sales_df = mw.sales_initial_prep(sales_df, logger)
 
-        # Determine venue and intial segments
-        sales_df = mw.venue_and_attribute_processing(sales_df,
-                                                     chorus_file,
-                                                     board_file,
-                                                     logger)
+        # Determine venue and initial segments — roster file names come from config
+        sales_df = mw.venue_and_attribute_processing(
+            sales_df,
+            config.roster_files['ChorusMember'],
+            config.roster_files['BoardCorporator'],
+            logger,
+        )
 
         # Build event catalog from the three-table structure (venues.csv,
         # event_classification.csv, instance_overrides.csv) + the sales frame.
@@ -144,7 +155,7 @@ def main(sales_file, regions_file, output_file):
                                                   logger)
 
         # Audit merged frame against the canonical schema (warns-only, non-gating)
-        sources.validate_canonical(sales_events_df, source=source, logger=logger)
+        sources.validate_canonical(sales_events_df, source=config.source, logger=logger)
 
         # Determine event counts for genres, classes, and venues
         #sales_events_df = mw.genre_counts(sales_events_df, logger)
@@ -168,8 +179,8 @@ def main(sales_file, regions_file, output_file):
 # Final write patron details file
     patrons_df = mw.get_patron_details(sales_events_df,
                                        rates_df,
-                                       RFMScoreThreshold,GetLatLong,
-                                       regions_file,
+                                       RFMScoreThreshold, GetLatLong,
+                                       config.regions_file,
                                        patrons_file,
                                        anonymized,
                                        new_threshold,
@@ -179,7 +190,7 @@ def main(sales_file, regions_file, output_file):
 if __name__ == '__main__':
     try:
         start = perf_counter()
-        main(sales_file, regions_file, output_file)
+        main(config, output_file)
         elapsed = timedelta(seconds=(perf_counter() - start)).total_seconds()
         print(f'Success. Total Time: {elapsed:.2f}s')
     except Exception:
