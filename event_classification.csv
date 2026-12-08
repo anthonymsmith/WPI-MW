@@ -1,14 +1,14 @@
 EventId,EventName,EventDate,EventVenue,EventStatus,EventType,EventLoB,EventClass,EventGenre,EventSubGenre,EventRepeat,PriceTier,Pricing,FestivalRole,VenueConfig,EventCapacity,needs_capacity_review,include_in_analytics,notes
 a0Sd0000000BEZs,Donated Subscription Tickets,1/15/43,,Subscription,Pandemic,,,,,,,,,,,False,False,subscription/placeholder
 a0SVU000000R0IT,The Complete Bach Vouchers,5/3/35,,Subscription,Subscription,Bach,,Bach,,Bach Choir,,,,,,False,False,subscription/placeholder
-a0SVU000003hPe9,TCB: Clavier Ubung Organ,4/25/27,Trinity Lutheran,Future,Live,TCB,Standard,Bach,Organ,,TCB,,Side,,,True,True,
+a0SVU000003hPe9,TCB: Clavier Ubung Organ,4/25/27,Trinity Lutheran,Future,Live,TCB,Standard,Bach,Bach Monumental,,TCB,,Side,,,True,True,
 a0SVU000003cGmn,Martha Graham Dance Company,4/24/27,The Hanover Theatre,Future,Live,Concert,Headliner,Dance,Modern Dance,Martha Graham,Headliner,,,,,True,True,Auto-added; inferred from Dance Theatre of Harlem analog (Headliner/Dance/Modern Dance at Hanover). REVIEW
-a0SVU000003gCJB,TCB: Worcester Chorus: St. Matthew Passion,4/11/27,Mechanics Hall,Future,Live,TCB,Headliner,Bach,Bach Choir,Bach Choir,TCB,,Main,Full,,True,True,Auto-added; inferred from St. Matthew Passion analog + TCB Headliner Main slot (Passion = mission-critical TCB). REVIEW
+a0SVU000003gCJB,TCB: Worcester Chorus: St. Matthew Passion,4/11/27,Mechanics Hall,Future,Live,TCB,Headliner,Bach,Bach Monumental,Bach Choir,TCB,,Main,Full,,True,True,Auto-added; inferred from St. Matthew Passion analog + TCB Headliner Main slot (Passion = mission-critical TCB). REVIEW
 a0SVU000003cGq1,Cantatathon 2027,3/21/27,Mechanics Hall,Future,Live,TCB,Standard,Bach,Cantata,Bach Choir,TCB,,Side,,,False,True,
 a0SVU000003Vtxl,TCB: Canadian Brass: Bach Reinventions,3/20/27,Mechanics Hall,Future,Live,TCB,Standard,Bach,Brass,Canadian Brass,TCB,,Main,Full,,True,True,"Auto-added; inferred from Canadian Brass + TCB: Clavier Ubung Organ analogs (TCB/Bach/Brass, Main slot). REVIEW"
 a0SVU000003hPpR,Adam Birnbaum: Bach Meets Jazz,3/20/27,Washburn,Future,Live,TCB,Standard,Bach,Jazz,,TCB,,Side,,,True,True,
 a0SVU000003g8ib,TCB: Bach Organ Spring 2027,3/20/27,Trinity Lutheran,Future,Live,TCB,Standard,Bach,Organ,,TCB,,Side,,,True,True,
-a0SVU000003jgRB,TCB: Darshan Trio - The Art of Fugue,3/19/27,Curtis Hall,Future,Live,TCB,Standard,Bach,Chamber,Gupta,TCB,,Side,,,True,True,Auto-added; inferred from Darshan Trio with Vijay Gupta + TCB Chamber Side slot (Art of Fugue = Bach). REVIEW
+a0SVU000003jgRB,TCB: Darshan Trio - The Art of Fugue,3/19/27,Curtis Hall,Future,Live,TCB,Standard,Bach,Bach Monumental,Gupta,TCB,,Side,,,True,True,Auto-added; inferred from Darshan Trio with Vijay Gupta + TCB Chamber Side slot (Art of Fugue = Bach). REVIEW
 a0SVU000003c3Sz,Avi Avital & Les Violons du Roy,3/13/27,Tuckerman Hall,Future,Live,Concert,Standard,Classical,Chamber,Avi,Standard,,,,,True,True,
 a0SVU000003cGek,Ballet Hispanico: CARMEN: maquia,3/4/27,The Hanover Theatre,Future,Live,Concert,Standard,Dance,Modern Dance,Ballet Hispanico,Standard,,,,,True,True,Auto-added; mirrors Ballet Hispanico (Mission/Dance/Modern Dance). REVIEW
 a0SVU000003a29d,NSO Ukraine 2027,2/5/27,Mechanics Hall,Future,Live,Concert,Headliner,Classical,Orchestra,,Headliner,,,,,False,True,
@@ -22,7 +22,7 @@ a0SVU000003c1Xd,America's 250th: Music Worcester Celebrates,11/6/26,Mechanics Ha
 a0SVU000003flne,Worcester Chorus & Friends: Ellington & Gershwin,11/1/26,The Hanover Theatre,Complete,Live,AiR,Headliner,Contemporary,Americana,,Headliner,,,,,True,True,"One-off Gershwin/Ellington pops program with chorus as backing players, not a WC-led event. Reclassified from Choral/Chor Orch/WC Pops to Contemporary/Americana/no-repeat — the draw was Gershwin/Porgy & Bess, not Worcester Chorus. Fall through to F1 (Class+Venue+SubGenre) bucket."
 a0SVU000003YPNF,BACHtoberfest Choir 2026,10/25/26,Mechanics Hall,Future,Live,TCB,Standard,Bach,Cantata,Bach Choir,TCB,,Side,,,False,True,
 a0SVU000003c0uv,Music Sunday: First Unitarian Choir 2026,10/25/26,First Unitarian,Complete,Live,TCB,Standard,Choral,Chor Accomp,Music Sunday,TCB,PWYW,Side,,300,True,True,"Auto-added; inferred TCB Side slot at First Unitarian (church Music Sunday series, PWYW typical). Venue normalized from ""First Unitarian Church"". REVIEW"
-a0SVU000003YPDZ,TCB: Boris Giltburg: Well Tempered Clavier I,10/24/26,Curtis Hall,Complete,Live,TCB,Standard,Bach,Piano,,TCB,,Side,,300,True,True,Auto-added; inferred from TCB: Clavier Ubung Organ (TCB/Bach/keyboard Side slot). REVIEW
+a0SVU000003YPDZ,TCB: Boris Giltburg: Well Tempered Clavier I,10/24/26,Curtis Hall,Complete,Live,TCB,Standard,Bach,Bach Monumental,,TCB,,Side,,300,True,True,Auto-added; inferred from TCB: Clavier Ubung Organ (TCB/Bach/keyboard Side slot). REVIEW
 a0SVU000003YORB,TCB: CONCORA 2026,10/24/26,WAMSworks,Future,Live,TCB,Standard,Bach,Cantata,,TCB,,Side,,,True,True,
 a0SVU000003YOHV,TCB: Emi Ferguson: Flute Sonatas,10/23/26,WAMSworks,Future,Live,TCB,Standard,Bach,Chamber,Ferguson,TCB,,Side,,,True,True,
 a0SVU000003Vtw9,The Knights & Emanuel Ax,10/16/26,Mechanics Hall,Future,Live,Concert,Headliner,Classical,Orchestra,Knights,Headliner,,,,,False,True,
@@ -46,7 +46,7 @@ a0SVU000001aD1P,Nelson Goerner,3/5/26,Curtis Hall,Complete,Live,Concert,Standard
 a0SVU000001dm5p,Refugee Orchestra Project,3/1/26,Mechanics Hall,Complete,Live,Concert,Mission,Classical,Chamber,,Mission,PWYW,,Full,,False,True,
 a0SVU000001aF3B,Aaron Diehl Trio,2/27/26,Prior Center,Complete,Live,Concert,Standard,Contemporary,Jazz,Diehl,Standard,,,,,False,True,
 a0SVU000001aEn3,TCB: Emmanuel Music: Solo Cantatas,2/21/26,Curtis Hall,Complete,Live,TCB,Standard,Bach,Cantata,,TCB,,Side,,,False,True,
-a0SVU000001a07N,TCB: Christmas Oratorio with Winchendon Players,1/24/26,Mechanics Hall,Complete,Live,TCB,Standard,Bach,Cantata,,TCB,,Main,Full,,False,True,
+a0SVU000001a07N,TCB: Christmas Oratorio with Winchendon Players,1/24/26,Mechanics Hall,Complete,Live,TCB,Standard,Bach,Bach Monumental,,TCB,,Main,Full,,False,True,
 a0SVU000001ZZju,American Spiritual Ensemble 2026,1/10/26,Mechanics Hall,Complete,Live,AiR,Mission,Choral,Gospel,ASE,AiR,,,Full,,False,True,
 a0SVU000001ZYiz,Women's Ensemble Holiday 2025,12/21/25,Trinity Lutheran,Complete,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
 a0SVU000001TK9F,Messiah 2025,12/6/25,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
@@ -95,7 +95,7 @@ a0SVU000000GRkD,The String Queens,7/26/24,JMAC,Complete,Live,Concert,Mission,Con
 a0S3o00001MPofy,Frank Vignola & Tessa Lark,5/18/24,Tuckerman Hall,Complete,Live,Concert,Standard,Contemporary,Jazz,,Standard,,,,,False,True,
 a0S3o00001MPokU,Marc-Andre Hamelin,5/9/24,Mechanics Hall,Complete,Live,Concert,Prestige,Classical,Piano,,Prestige,,,Small,600,False,True,
 a0S3o00001JH0YX,2023-2024 Subscriptions,5/9/24,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
-a0S3o00001MPoj2,Bach B Minor Mass 2024,5/5/24,Mechanics Hall,Complete,Live,TCB,Headliner,Bach,Chor Orch,Bach M-minor,TCB,,Main,Full,,False,True,
+a0S3o00001MPoj2,Bach B Minor Mass 2024,5/5/24,Mechanics Hall,Complete,Live,TCB,Headliner,Bach,Bach Monumental,Bach M-minor,TCB,,Main,Full,,False,True,
 a0SVU000000LGcr,Pick Later Placeholder 24-25,5/3/24,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0SVU000000CrJt,Marc-Andre Hamelin Masterclass,5/2/24,,Complete,Misc,,Standard,Classical,masterclass,,Standard,,,,25,False,True,
 a0S3o00001JGW4D,American Spiritual Ensemble,4/6/24,Curtis Hall,Complete,Live,Concert,Mission,Choral,Americana,ASE,Mission,,,,,False,True,
@@ -152,7 +152,7 @@ a0S3o00001JvDRg,Martin Sexton,4/9/22,Mechanics Hall,Canceled,Live,,Standard,Cont
 a0S3o00001Ke5P8,Itzhak Perlman In Recital,3/27/22,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Violin,Itzhak,Marquee,,,Full,1200,False,True,
 a0S3o00001Ke6GQ,An Evening with Itzhak Perlman,3/26/22,The Hanover Theatre,Complete,Live,Concert,Headliner,Classical,Violin,Itzhak,Marquee,,,,,False,True,
 a0S3o00001JvDVO,Apollo's Fire '22,3/25/22,Tuckerman Hall,Complete,Live,Concert,Prestige,Classical,Chamber,Apollo,Prestige,,,,,False,True,
-a0S3o00001JvDNQ,The Worcester Chorus: Bach B-Minor Mass,3/19/22,Mechanics Hall,Complete,Live,Concert,Standard,Bach,Chor Orch,Bach M-minor,Chorus,,,Mid,500,False,True,
+a0S3o00001JvDNQ,The Worcester Chorus: Bach B-Minor Mass,3/19/22,Mechanics Hall,Complete,Live,Concert,Standard,Bach,Bach Monumental,Bach M-minor,Chorus,,,Mid,500,False,True,
 a0S3o00001JuilS,Swan Lake '22,2/25/22,The Hanover Theatre,Canceled,Live,,Headliner,Dance,Ballet,Russian Ballet,Headliner,,,,,False,False,EventStatus=Canceled
 a0S3o00001JvDLn,Polish Baltic Philharmonic,2/11/22,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0S3o00001JvDIU,The Knights with Aaron Diehl,1/14/22,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,Knights,Standard,,,Full,,False,True,
