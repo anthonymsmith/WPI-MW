@@ -57,6 +57,13 @@ On a fresh SF pull, any EventId in sales but missing from classification is auto
 - An AiR artist who does both a 150-seat educational talk at AAS and a 1,100-seat gospel/choral headliner at Mechanics Hall gets two EventRepeat values (`"In Their Words"` for the talks, `"ASE"` for the ensemble concerts). Clustering them under one key would over-predict the talks and under-predict the concerts.
 - One-off anniversary programs (a 250th celebration, a season-closer special) use `EventRepeat = NaN` unless they'll recur. Falling through to Class+Venue+LoB+SubGenre is more honest than pooling with an unrelated series.
 - Pops-style crossover concerts (Chorus + Ellington/Gershwin program) get a `"WC Pops"`-style key — different product than the ensemble's choral/orchestral core.
+- Co-produced events (an artist's work that features or was produced in collaboration with a partner artist, e.g. Esmail Meets Bach was produced with Vijay Gupta) cluster under the senior partner's EventRepeat when the partner is the recurring programmatic anchor.
+
+**EventClass rule**: `EventClass` reflects the event's expected **attendance scale**, not the artist's organizational category or curatorial tier. An AiR artist's talk at a 150-seat venue is Mission; the same artist's 1,100-seat anniversary performance is Headliner. This decouples scale from LoB:
+
+- `EventLoB` = organizational category (AiR, Concert, TCB, Bach) — preserved for reporting and program-level analysis.
+- `EventClass` = event-scale bucket for the forecast hierarchy (Marquee > Headliner > Prestige > Standard > Mission).
+- Same artist can appear at different EventClass values across their events. This isn't gaming the forecast — the taxonomy would otherwise conflate scale with program category, breaking predictions when an AiR event grows into headliner draw (e.g., Dinnerstein recitals at Tuckerman = Prestige, Dinnerstein with orchestra at MH = Headliner/Standard based on actual draw).
 
 ## Conventions
 

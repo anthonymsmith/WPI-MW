@@ -18,7 +18,7 @@ a0SVU000003hl5B,Jason Moran,1/8/27,JMAC,Future,Live,Concert,Prestige,Contemporar
 a0SVU000003Vf5B,Women's Ensemble Holiday 2026,12/20/26,Trinity Lutheran,Future,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,True,True,
 a0SVU000003Vu0z,Messiah Virtual 2026,12/5/26,Mechanics Hall,Complete,Virtual,Concert,Headliner,Choral,Messiah,Virtual Messiah,Standard,,,Virtual,500,True,True,"Auto-added; mirrors Messiah Livestream 2025 (Virtual/Headliner/Messiah/Virtual Messiah). Venue normalized from ""Virtual Event (Online Only)"" to Mechanics Hall per convention. REVIEW"
 a0SVU000003VeXL,Messiah 2026,12/5/26,Mechanics Hall,Future,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,,,False,True,
-a0SVU000003c1Xd,America's 250th: Music Worcester Celebrates,11/6/26,Mechanics Hall,Complete,Live,AiR,Standard,Choral,Americana,,Standard,,,Full,,True,True,Anniversary one-off (US 250th); EventRepeat blanked per EventRepeat-clustering rule — fall through to Class+Venue+LoB+SubGenre bucket. Features McCorvey+ASE but isn't a recurring ASE concert.
+a0SVU000003c1Xd,America's 250th: Music Worcester Celebrates,11/6/26,Mechanics Hall,Complete,Live,AiR,Headliner,Choral,Americana,,Standard,,,Full,,True,True,"Anniversary one-off headliner (1,071 tix at MH); EventRepeat blank per rule — fall through to Class+Venue+LoB+SubGenre bucket. Features McCorvey+ASE but isn't a recurring ASE concert"
 a0SVU000003flne,Worcester Chorus & Friends: Ellington & Gershwin,11/1/26,The Hanover Theatre,Complete,Live,AiR,Headliner,Choral,Chor Orch,ASE,Headliner,,,,,True,True,"Auto-added; inferred from Americana - Worcester Chorus analog (Chorus Chor Accomp pops), relocated to Hanover. Venue normalized from ""The Hanover Theatre 2026"". REVIEW"
 a0SVU000003YPNF,BACHtoberfest Choir 2026,10/25/26,Mechanics Hall,Future,Live,TCB,Standard,Bach,Cantata,Bach Choir,TCB,,Side,,,False,True,
 a0SVU000003c0uv,Music Sunday: First Unitarian Choir 2026,10/25/26,First Unitarian,Complete,Live,TCB,Standard,Choral,Chor Accomp,Music Sunday,TCB,PWYW,Side,,300,True,True,"Auto-added; inferred TCB Side slot at First Unitarian (church Music Sunday series, PWYW typical). Venue normalized from ""First Unitarian Church"". REVIEW"
@@ -110,7 +110,7 @@ a0S3o00001MPntB,Tchaikovsky Trio,1/24/24,JMAC,Complete,Live,Concert,Prestige,Cla
 a0S3o00001JFgL7,Women's Ensemble Holiday 2023,12/17/23,Trinity Lutheran,Complete,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
 a0S3o00001MPnoV,Messiah 2023,12/2/23,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
 a0S3o00001LRTml,Messiah Virtual 2023,12/2/23,Mechanics Hall,Complete,Virtual,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,300,False,True,
-a0S3o00001MPnho,Esmail Meets Bach,11/10/23,Mechanics Hall,Complete,Live,AiR,Mission,Choral,Chor Orch,,AiR,,,Small,600,False,True,
+a0S3o00001MPnho,Esmail Meets Bach,11/10/23,Mechanics Hall,Complete,Live,AiR,Standard,Choral,Chor Orch,Gupta,AiR,,,Small,600,False,True,"Reema Esmail married to and co-produced with Vijay Gupta; cluster with Gupta series. 633 tix at MH is Standard-scale, not Mission"
 a0S3o00001MPn6Q,Midori & Festival Strings Lucerne,11/3/23,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Violin,,Headliner,,,Full,,False,True,
 a0S3o00001MPn1E,The Knights & Chris Thile,10/27/23,Mechanics Hall,Complete,Live,Concert,Prestige,Contemporary,World/Crossover,Knights,Prestige,,,Full,,False,True,
 a0S3o00001MPmxC,Avi Avital & Hanzhi Wang,10/22/23,JMAC,Complete,Live,Concert,Mission,Classical,Chamber,Avi,Mission,,,,,False,True,
@@ -121,12 +121,12 @@ a0S3o00001MFlHe,John Pizzarelli,7/22/23,Mechanics Hall,Complete,Live,Concert,Pre
 a0S3o00001MFl2G,CÔøΩle McLorin Salvant,7/21/23,JMAC,Complete,Live,Concert,Mission,Contemporary,Jazz,,Mission,,,,,False,True,
 a0S3o00001MFkTB,Sam Bush,6/9/23,The Hanover Theatre,Complete,Live,Concert,Prestige,Contemporary,Americana,,Prestige,,,,1300,False,True,
 a0S3o00001MPeUM,WCWE: Songs for Women's Voices,5/19/23,Trinity Lutheran,Complete,Live,Concert,Mission,Choral,Chor Wom,Women,Mission,Free,,,,False,True,
-a0S3o00001MCFz9,Vijay Gupta in recital,5/10/23,Mechanics Hall,Complete,Live,AiR,Mission,Classical,Violin,,AiR,,,Small,600,False,True,
+a0S3o00001MCFz9,Vijay Gupta in recital,5/10/23,Mechanics Hall,Complete,Live,AiR,Standard,Classical,Violin,Gupta,AiR,,,Small,600,False,True,"Solo recital at MH — 401 tix is mid-scale (Standard), not Mission"
 a0S3o00001LTFN9,2022-2023 Subscriptions,5/9/23,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0S3o00001LT8WC,Dance Theater of Harlem '23,5/4/23,The Hanover Theatre,Complete,Live,Concert,Headliner,Dance,Modern Dance,DTH,Headliner,,,,,False,True,
 a0S3o00001LT8R2,The Worcester Chorus: Ellington,4/28/23,Mechanics Hall,Complete,Live,Concert,Standard,Choral,Chor Orch,WC Orch,Chorus,,,Mid,913,False,True,
 a0S3o00001LT8BT,Chineke! Orchestra '23,3/23/23,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
-a0S3o00001MABKt,Vijay Gupta & Chester Englander,3/2/23,Prior Center,Complete,Live,AiR,Mission,Classical,Violin,,AiR,,,,,False,True,
+a0S3o00001MABKt,Vijay Gupta & Chester Englander,3/2/23,Prior Center,Complete,Live,AiR,Mission,Classical,Violin,In Their Words,AiR,,,,,False,True,Small chamber duo at Prior Center — fits In Their Words small-format pattern
 a0S3o00001LT88y,The Worcester Chorus: Opera Night '23,2/26/23,Mechanics Hall,Complete,Live,Concert,Standard,Choral,Chor Orch,WC Orch,Chorus,,,Mid,1000,False,True,
 a0S3o00001LT8uO,H+H: Brandenburg Concertos,2/18/23,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Orchestra,H+H,Headliner,,,Full,,False,True,
 a0S3o00001LT85B,Czech National Orchestra,2/17/23,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Orchestra,,Headliner,,,Full,,False,True,
@@ -134,7 +134,7 @@ a0S3o00001LT8ry,Katharine Dain Soprano Recital,2/12/23,Razzo Hall,Complete,Live,
 a0S3o00001LT819,Women's Ensemble Holiday Concert '22,12/18/22,Trinity Lutheran,Canceled,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,False,EventStatus=Canceled
 a0S3o00001LT7vf,Messiah 2022,12/3/22,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
 a0S3o00001LfsMo,Messiah Virtual 2022,12/3/22,Mechanics Hall,Complete,Virtual,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,300,False,True,
-a0S3o00001LT8nD,Dinnerstein Piano and Cello Recital,11/19/22,Tuckerman Hall,Complete,Live,AiR,Prestige,Classical,Cello,Dinnerstein,AiR,,,,,False,True,
+a0S3o00001LT8nD,Dinnerstein Piano and Cello Recital,11/19/22,Tuckerman Hall,Complete,Live,AiR,Prestige,Classical,Cello,Dinnerstein Recital,AiR,,,,,False,True,Tuckerman intimate recital — split from MH collaborations
 a0S3o00001LT7nC,Brian Stokes Mitchell,11/4/22,Mechanics Hall,Complete,Live,Concert,Standard,Contemporary,Broadway,,Standard,,,Small,600,False,True,
 a0S3o00001LT7eU,Bela Fleck & Abigail Washburn,10/28/22,Mechanics Hall,Complete,Live,Concert,Headliner,Contemporary,Americana,Bela,Headliner,,,Full,,False,True,
 a0S3o00001LT7TC,Maxim Vengerov Violin Recital,10/21/22,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Violin,Vengarov,Marquee,,,Full,,False,True,
@@ -229,7 +229,7 @@ a0S0V000016pFdM,Bach Keyboard Festival,3/17/19,Mechanics Hall,Complete,Live,Conc
 a0S0V0000152nQl,Natalie MacMaster 2019,3/15/19,The Hanover Theatre,Complete,Live,Concert,Headliner,Contemporary,Americana,MacMaster,Headliner,,,,,False,True,
 a0S0V000016pFb6,Czech National Symphony,3/1/19,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0S0V0000152gMa,Shanghai Symphony,2/15/19,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
-a0S0V0000152g7Q,A Far Cry & Dinnerstein,2/9/19,Mechanics Hall,Complete,Live,Concert,Prestige,Classical,Chamber,Dinnerstein,Prestige,,,Full,,False,True,
+a0S0V0000152g7Q,A Far Cry & Dinnerstein,2/9/19,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Chamber,Dinnerstein,Prestige,,,Full,,False,True,"MH orchestral collab, Standard-scale (402 tix)"
 a0S0V0000152foY,The Havana Cuba All Stars,1/31/19,Mechanics Hall,Complete,Live,Concert,Mission,Contemporary,Jazz,,Mission,,,Full,,False,True,
 a0S0V0000152xmC,Goldberg Variations Dance,1/15/19,The Hanover Theatre,Complete,Live,AiR,Prestige,Dance,Modern Dance,,AiR,,,,800,False,True,
 a0S0V000016pFZK,Chorus: Bach's Magnificat,12/1/18,Mechanics Hall,Complete,Live,Concert,Standard,Choral,Chor Orch,WC Orch,Chorus,,,Full,,False,True,
@@ -252,7 +252,7 @@ a0S0V00000ncgTJ,Boston Brass,3/18/18,Mechanics Hall,Complete,Live,Concert,Standa
 a0S0V00000ncgGP,Dublin Irish Dance,3/11/18,Mechanics Hall,Complete,Live,Concert,Headliner,Dance,Modern Dance,,Headliner,,,Full,,False,True,
 a0S0V00000ncg8p,Weimar Symphony,3/1/18,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0S0V00000ncg3u,Helsingborg Symphony,2/14/18,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
-a0S0V00000ncfZ1,Dinnerstein & A Far Cry,2/11/18,Mechanics Hall,Complete,Live,Concert,Prestige,Classical,Chamber,Dinnerstein,Prestige,,,Full,,False,True,
+a0S0V00000ncfZ1,Dinnerstein & A Far Cry,2/11/18,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Chamber,Dinnerstein,Prestige,,,Full,,False,True,"MH orchestral collab, Standard-scale (561 tix)"
 a0S0V00000ntdJt,Garrick Ohlsson,1/27/18,Mechanics Hall,Complete,Live,Concert,Prestige,Classical,Piano,,Prestige,,,Full,,False,True,
 a0S0V00000ntdFr,Messiah 2017,12/2/17,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
 a0S0V00000wWQAj,Socket,11/28/17,,Complete,Misc,,,,,,,,,,,False,False,"admin — Socket, not a real event"
@@ -261,7 +261,7 @@ a0S0V00000ntSkZ,Gil Shaham,10/22/17,Mechanics Hall,Complete,Live,Concert,Prestig
 a0S0V00000ntSeC,Martial Artists & Acrobats,10/21/17,Mechanics Hall,Complete,Live,Concert,Standard,Dance,World/Crossover,,Standard,,,Full,,False,True,
 a0S0V00000ne4C9,Pick Later PLACEHOLDER 17-18,10/19/17,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0S0V00000ntSm6,JLCO w/ Wynton Marsalis,10/4/17,Mechanics Hall,Complete,Live,Concert,Headliner,Contemporary,Jazz,Wynton,Headliner,,,Table,1027,False,True,
-a0S0V00000nsPAF,Dinnerstein & Orchestra,6/11/17,Mechanics Hall,Complete,Live,Concert,Prestige,Classical,Orchestra,Dinnerstein,Prestige,PWYW,,Full,,False,True,
+a0S0V00000nsPAF,Dinnerstein & Orchestra,6/11/17,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Orchestra,Dinnerstein,Prestige,PWYW,,Full,,False,True,"MH orchestral collab, Headliner-scale (1,211 tix); separate shape from Tuckerman recitals"
 a0Sd000000Vq2uL,2016-2017 Subscriptions,5/3/17,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0Sd000000VpFPn,Yefim Bronfman,5/2/17,Mechanics Hall,Complete,Live,Concert,Prestige,Classical,Piano,,Prestige,,,Full,,False,True,
 a0Sd000000StJJY,Worc. Chorus & Concora,4/23/17,Mechanics Hall,Complete,Live,Concert,Standard,Choral,Chor Accomp,,Chorus,,,Full,,False,True,
@@ -304,7 +304,7 @@ a0Sd000000FiSxy,Worc Symphonic Project,2/14/16,Mechanics Hall,Complete,Live,Conc
 a0Sd0000003h7Im,Pick Later PLACEHOLDER 2015,2/13/16,,Subscription,Subscription,,,,,,,,,,,False,False,subscription/placeholder
 a0Sd0000003iTgz,Polish Phil,2/12/16,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0Sd0000003iTgu,British Regiments,1/26/16,Mechanics Hall,Complete,Live,Concert,Standard,Contemporary,Military,,Standard,,,Full,,False,True,
-a0Sd0000003ijvL,Dinnerstein - Goldberg Var.,1/10/16,Tuckerman Hall,Complete,Live,AiR,Prestige,Classical,Piano,Dinnerstein,AiR,,,,,False,True,
+a0Sd0000003ijvL,Dinnerstein - Goldberg Var.,1/10/16,Tuckerman Hall,Complete,Live,AiR,Prestige,Classical,Piano,Dinnerstein Recital,AiR,,,,,False,True,Tuckerman intimate recital — split from MH collaborations
 a0Sd0000003iTgp,Messiah 2015,12/5/15,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
 a0Sd0000003iTgk,Chinese Acrobats,11/22/15,Mechanics Hall,Complete,Live,Concert,Standard,Dance,World/Crossover,,Standard,,,Full,,False,True,
 a0Sd0000003iTga,Bollywood Orch & Dancers,11/12/15,Mechanics Hall,Complete,Live,Concert,Mission,Contemporary,World/Crossover,,Mission,,,Full,,False,True,
@@ -341,7 +341,7 @@ a0Sd0000000CRR1,Randy Hodgkinson & WCMS,4/4/14,Tuckerman Hall,Complete,Live,Conc
 a0Sd0000003eoZx,Worcester Symphonic Project,3/22/14,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0Sd0000000CRR0,East Coast Chamber Orchestra,3/15/14,Tuckerman Hall,Complete,Live,Concert,Standard,Classical,Chamber,,Standard,,,,,False,True,
 a0Sd0000000CRQv,Rossini Messe - Worcester Chorus,3/7/14,Mechanics Hall,Complete,Live,Concert,Standard,Choral,Chor Opera,WC Orch,Chorus,,,Full,,False,True,
-a0Sd0000000CRQq,Simone Dinnerstein in Recital,2/28/14,Tuckerman Hall,Complete,Live,Concert,Prestige,Classical,Piano,Dinnerstein,Prestige,,,,,False,True,
+a0Sd0000000CRQq,Simone Dinnerstein in Recital,2/28/14,Tuckerman Hall,Complete,Live,Concert,Prestige,Classical,Piano,Dinnerstein Recital,Prestige,,,,,False,True,Tuckerman intimate recital — split from MH collaborations
 a0Sd0000000CRQl,Vienna Orch. & Entremont,2/9/14,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Orchestra,,Headliner,,,Full,,False,True,
 a0Sd0000000CRQg,Bela Fleck & Brooklyn Rider,1/29/14,Mechanics Hall,Complete,Live,Concert,Headliner,Contemporary,Americana,Bela,Headliner,,,Full,,False,True,
 a0Sd0000000B8f2,Customer Service Test,1/3/14,,Subscription,Test,,,,,,,,,,,False,False,test/do-not-use event
