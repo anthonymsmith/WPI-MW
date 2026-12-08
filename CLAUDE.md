@@ -52,6 +52,12 @@ Virtual and Live performances are **separate rows with separate EventIds** — n
 
 On a fresh SF pull, any EventId in sales but missing from classification is auto-appended as a placeholder by `sources/event_catalog.py:_append_missing_events_to_classification`. Patterns like `subscription`, `test`, `template` auto-flag `include_in_analytics=False`; everything else gets `needs_capacity_review=True` and a notes field asking for human classification.
 
+**EventRepeat rule**: `EventRepeat` clusters events by **product shape**, not by host artist. Events only pool usefully in the forecast hierarchy if they're the same kind of product (similar venue, scale, audience). When one artist appears in multiple shapes, they get *multiple* EventRepeat values — one per shape. Artist identity is captured separately by the Artist Bayesian Adjustment layer (`forecast_artist_adjustment.py`), which lifts predictions up or down based on Last.fm / Wikipedia / Deezer signal regardless of EventRepeat. Examples:
+
+- An AiR artist who does both a 150-seat educational talk at AAS and a 1,100-seat gospel/choral headliner at Mechanics Hall gets two EventRepeat values (`"In Their Words"` for the talks, `"ASE"` for the ensemble concerts). Clustering them under one key would over-predict the talks and under-predict the concerts.
+- One-off anniversary programs (a 250th celebration, a season-closer special) use `EventRepeat = NaN` unless they'll recur. Falling through to Class+Venue+LoB+SubGenre is more honest than pooling with an unrelated series.
+- Pops-style crossover concerts (Chorus + Ellington/Gershwin program) get a `"WC Pops"`-style key — different product than the ensemble's choral/orchestral core.
+
 ## Conventions
 
 - Logging: `logger.debug/info` with `%s`-style args (not f-strings) for expensive values. Timing via the `_elapsed(start)` helper.
