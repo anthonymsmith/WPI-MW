@@ -493,5 +493,104 @@
     "fetched_at": "2026-04-18T19:09:26.593190",
     "deezer_fans": 5,
     "deezer_albums": 4
+  },
+  "emanuel ax": {
+    "artist_name": "emanuel ax",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": 0,
+    "deezer_fans": 12358,
+    "deezer_albums": 88,
+    "fetched_at": "2026-12-08T13:31:36.601278"
+  },
+  "martha graham dance company": {
+    "artist_name": "martha graham dance company",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": 1,
+    "deezer_fans": 0,
+    "deezer_albums": 0,
+    "fetched_at": "2026-12-08T13:31:38.242299"
+  },
+  "ballet hispanico": {
+    "artist_name": "ballet hispanico",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": 0,
+    "deezer_fans": 0,
+    "deezer_albums": 0,
+    "fetched_at": "2026-12-08T13:31:39.570901"
+  },
+  "jason moran": {
+    "artist_name": "jason moran",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": null,
+    "deezer_fans": 2761,
+    "deezer_albums": 35,
+    "fetched_at": "2026-12-08T13:31:40.832126"
+  },
+  "canadian brass": {
+    "artist_name": "canadian brass",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": null,
+    "deezer_fans": 2452,
+    "deezer_albums": 43,
+    "fetched_at": "2026-12-08T13:31:42.020989"
+  },
+  "avi avital": {
+    "artist_name": "avi avital",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": null,
+    "deezer_fans": 5971,
+    "deezer_albums": 26,
+    "fetched_at": "2026-12-08T13:31:43.228177"
+  },
+  "nso ukraine": {
+    "artist_name": "nso ukraine",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": null,
+    "deezer_fans": 0,
+    "deezer_albums": 0,
+    "fetched_at": "2026-12-08T13:31:44.381701"
+  },
+  "vijay gupta": {
+    "artist_name": "vijay gupta",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": null,
+    "deezer_fans": 14,
+    "deezer_albums": 38,
+    "fetched_at": "2026-12-08T13:31:45.634218"
+  },
+  "the knights": {
+    "artist_name": "the knights",
+    "spotify_popularity": null,
+    "spotify_followers": null,
+    "lastfm_listeners": null,
+    "lastfm_playcount": null,
+    "wikipedia_monthly_views": null,
+    "deezer_fans": 472,
+    "deezer_albums": 50,
+    "fetched_at": "2026-12-08T13:31:46.859688"
   }
 }

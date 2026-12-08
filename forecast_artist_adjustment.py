@@ -121,6 +121,16 @@ EVENT_TO_ARTIST = {
     "macmaster":                      "natalie macmaster",
     "silkroad":                       "silk road ensemble",
     "dance theater of harlem":        "dance theater of harlem",
+    # 26-27 artists — parser would otherwise grab the ensemble, not the headline draw
+    "the knights & emanuel ax":       "emanuel ax",
+    "martha graham":                  "martha graham dance company",
+    "ballet hispanico":               "ballet hispanico",
+    "jason moran":                    "jason moran",
+    "canadian brass":                 "canadian brass",
+    "avi avital":                     "avi avital",
+    "nso ukraine":                    "nso ukraine",
+    # Esmail/Gupta co-production — Esmail is composer, Gupta is performer anchor
+    "esmail meets bach":              "vijay gupta",
 }
 
 
