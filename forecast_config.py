@@ -88,7 +88,21 @@ def load_data_eval():
     """
     _os.chdir(WORKING_DIR)
     history_df = pd.read_csv("anon_DataMerge.csv")
-    event_manifest = pd.read_excel("EventManifest.xlsx", sheet_name="EventManifest")
+    # Load event metadata from the three-table catalog (event_classification +
+    # venues) instead of the retired EventManifest.xlsx. See load_data in
+    # forecast_2526_comparison.py for the same swap.
+    event_manifest = pd.read_csv("event_classification.csv")
+    _v = pd.read_csv("venues.csv")
+    event_manifest.columns = event_manifest.columns.str.strip()
+    _v.columns = _v.columns.str.strip()
+    event_manifest['EventCapacity'] = pd.to_numeric(event_manifest['EventCapacity'], errors='coerce')
+    event_manifest = event_manifest.merge(
+        _v.rename(columns={'default_capacity': '_venue_cap', 'venue_type': 'VenueType'})
+          [['EventVenue', '_venue_cap', 'VenueType']],
+        on='EventVenue', how='left', validate='many_to_one',
+    )
+    event_manifest['EventCapacity'] = event_manifest['EventCapacity'].fillna(event_manifest['_venue_cap'])
+    event_manifest = event_manifest.drop(columns=['_venue_cap'])
 
     history_df.columns = history_df.columns.str.strip()
     history_df['EventDate'] = pd.to_datetime(history_df.get('EventDate'), errors='coerce')

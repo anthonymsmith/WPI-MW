@@ -59,9 +59,24 @@ SHRINKAGE_K = 3.0
 def load_data():
     os.chdir(WORKING_DIR)
     df = pd.read_csv("anon_DataMerge.csv")
-    em = pd.read_excel("EventManifest.xlsx", sheet_name="EventManifest")
-    df.columns = df.columns.str.strip()
+    # Load event metadata from the three-table catalog (event_classification +
+    # venues) instead of the retired EventManifest.xlsx. Classification rows
+    # drive EventLoB, EventRepeat, Pricing, FestivalRole, VenueConfig etc.;
+    # venues.csv supplies the capacity fallback + VenueType when the
+    # classification row doesn't set an explicit capacity.
+    em = pd.read_csv("event_classification.csv")
+    _v = pd.read_csv("venues.csv")
     em.columns = em.columns.str.strip()
+    _v.columns = _v.columns.str.strip()
+    em['EventCapacity'] = pd.to_numeric(em['EventCapacity'], errors='coerce')
+    em = em.merge(
+        _v.rename(columns={'default_capacity': '_venue_cap', 'venue_type': 'VenueType'})
+          [['EventVenue', '_venue_cap', 'VenueType']],
+        on='EventVenue', how='left', validate='many_to_one',
+    )
+    em['EventCapacity'] = em['EventCapacity'].fillna(em['_venue_cap'])
+    em = em.drop(columns=['_venue_cap'])
+    df.columns = df.columns.str.strip()
 
     for c in ['EventType', 'EventStatus', 'TicketStatus']:
         if c in df.columns:

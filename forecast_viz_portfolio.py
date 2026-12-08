@@ -69,7 +69,8 @@ def _load_2526_events():
     advance ticket sales as 'actuals' and are excluded.
     Returns DataFrame with columns aligned to honest-eval schema."""
     comp = pd.read_excel('forecasting/Forecast_2526_Comparison.xlsx', sheet_name='2526_Comparison')
-    em   = pd.read_excel('EventManifest.xlsx', sheet_name='EventManifest')
+    # Three-table catalog (event_classification) replaces EventManifest.xlsx
+    em = pd.read_csv('event_classification.csv')
 
     dates = em.drop_duplicates('EventName')[['EventName', 'EventDate']].copy()
     dates['EventDate'] = pd.to_datetime(dates['EventDate'], errors='coerce')
