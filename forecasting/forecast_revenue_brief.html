@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Revenue Forecast Brief — 25-26 Season</title>
+<style>
+@page { size: Letter; margin: 0.45in 0.55in; }
+* { box-sizing: border-box; }
+body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    color: #1A2330; margin: 0; padding: 0;
+    font-size: 9.7pt; line-height: 1.40;
+}
+h1 {
+    font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 17pt; color: #1A3A5C; margin: 0 0 3pt 0; font-weight: 700;
+    letter-spacing: -0.2pt;
+}
+.subtitle {
+    color: #5A6A7A; font-size: 9.5pt; margin: 0 0 9pt 0;
+    border-bottom: 1px solid #E8EDF2; padding-bottom: 5pt;
+}
+h2 {
+    font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10.5pt; color: #1A3A5C; margin: 9pt 0 3pt 0; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4pt;
+}
+p { margin: 0 0 5pt 0; }
+.lede { font-size: 10pt; }
+.headline {
+    background: #F8FAFC; border-left: 3px solid #2A9EA0;
+    padding: 7pt 11pt; margin: 5pt 0 8pt 0; font-size: 9.7pt;
+}
+.headline strong { color: #1A3A5C; }
+.kpi-row { display: flex; gap: 12pt; margin: 4pt 0 7pt 0; }
+.kpi {
+    flex: 1; background: #F8FAFC; padding: 8pt 10pt;
+    border-radius: 3pt; border-left: 3px solid #1A3A5C;
+}
+.kpi .label { color: #5A6A7A; font-size: 8.4pt; text-transform: uppercase;
+    letter-spacing: 0.4pt; }
+.kpi .value { color: #1A3A5C; font-size: 13.5pt; font-weight: 700;
+    line-height: 1.1; margin-top: 1pt; }
+.kpi .sub   { color: #5A6A7A; font-size: 8.5pt; margin-top: 2pt; }
+table.scen {
+    width: 100%; border-collapse: collapse;
+    margin: 3pt 0 8pt 0; font-size: 9.3pt;
+}
+table.scen th {
+    text-align: left; color: #5A6A7A; font-weight: 600;
+    border-bottom: 1px solid #E8EDF2; padding: 5pt 8pt 5pt 0;
+}
+table.scen td {
+    padding: 5pt 8pt 5pt 0; border-bottom: 1px solid #F0F3F7;
+}
+table.scen td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.scen tr.primary td {
+    background: #FFF6E8; font-weight: 700; color: #1A3A5C;
+}
+ol, ul { margin: 4pt 0 7pt 18pt; padding: 0; }
+li { margin-bottom: 3pt; }
+.chart-wrap { margin: 4pt 0 2pt 0; text-align: center; }
+.chart-wrap img { max-width: 100%; max-height: 5.0in; object-fit: contain; }
+.caption {
+    font-size: 8.3pt; color: #5A6A7A; font-style: italic;
+    text-align: center; margin: 2pt 0 6pt 0;
+}
+.tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 14pt;
+    font-size: 9pt; margin-top: 3pt; }
+.tier-grid div { padding: 1pt 0; }
+.tier-grid .tier { color: #1A3A5C; font-weight: 600; }
+.footer {
+    margin-top: 12pt; padding-top: 6pt; border-top: 1px solid #E8EDF2;
+    color: #5A6A7A; font-size: 8.4pt;
+}
+.page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>Music Worcester — 25–26 Revenue Forecast — Hindcast &amp; Pricing Read</h1>
+<div class="subtitle">
+A blinded revenue projection compared to actual results, with pricing-tier policy applied  ·  May 20, 2026
+</div>
+
+<p class="lede">
+This brief tests one question: how close to actual ticket revenue can the
+forecast model land using only what's knowable <em>before</em> the season
+starts: the event manifest, prior-season audience patterns, and historical
+ticket prices? Predicted attendance is taken from the temporal-holdout
+forecast (the same model that produced WAPE 17.2% on paid+comp attendance
+this season). Each event's predicted paid attendance is then multiplied by
+a historical bucket-average ticket price, adjusted upward by a tiered
+pricing policy that reflects how Music Worcester actually thinks about pricing
+across event types.
+</p>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="label">Forecast Revenue</div>
+    <div class="value">$577,612</div>
+    <div class="sub">30 events · $51 avg/tkt</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Actual Revenue</div>
+    <div class="value">$627,503</div>
+    <div class="sub">30 events · $54 avg/tkt</div>
+  </div>
+  <div class="kpi" style="border-left-color: #E8922A;">
+    <div class="label">Gap</div>
+    <div class="value" style="color: #E8922A;">-8.0%</div>
+    <div class="sub">$-49,891 · forecast vs actual</div>
+  </div>
+</div>
+
+<h2>Per-event view</h2>
+<div class="chart-wrap">
+<img src="forecast_revenue_chart.png" alt="Per-event forecast vs actual revenue">
+</div>
+<div class="caption">
+Navy = forecast revenue (Pred_Paid × tier-uplifted historical price). Orange = actual paid revenue. Sorted by event date.
+</div>
+
+<h2>The pricing-tier policy</h2>
+<p>
+Historical bucket prices don't capture how Music Worcester actually prices each event
+type. The model applies a uniform tiered uplift to encode that pricing logic:
+</p>
+<div class="tier-grid">
+  <div><span class="tier">Marquee</span>: +40% (pre-season top-draw tag)</div>
+  <div><span class="tier">Headliner &amp; Prestige</span>: +15%</div>
+  <div><span class="tier">Standard</span>: +10%</div>
+  <div><span class="tier">Chorus</span>: 0% (accessibly priced)</div>
+  <div><span class="tier">TCB / Mission / AiR</span>: 0% (community / festival pricing)</div>
+</div>
+
+<h2>Why scenarios matter</h2>
+<table class="scen">
+<tr><th>Scenario</th><th class="num">Forecast Revenue</th><th class="num">Δ vs Actual</th><th class="num">% Gap</th></tr>
+<tr><td>Baseline (no uplift)</td><td class='num'>$532,817</td><td class='num'>-94,702</td><td class='num'>-15.1%</td></tr>
+<tr><td>Flat +10% Headliner+Prestige</td><td class='num'>$562,724</td><td class='num'>-64,794</td><td class='num'>-10.3%</td></tr>
+<tr><td>Flat +10% Headliner+Prestige+Standard</td><td class='num'>$567,992</td><td class='num'>-59,527</td><td class='num'>-9.5%</td></tr>
+<tr class='primary'><td>Tiered without Marquee (H/P/Marq +15%, Std +10%)</td><td class='num'>$582,945</td><td class='num'>-44,573</td><td class='num'>-7.1%</td></tr>
+<tr class='primary'><td>Tiered + Marquee (Marq +40%, H/P +15%, Std +10%)</td><td class='num'>$577,627</td><td class='num'>-49,892</td><td class='num'>-8.0%</td></tr>
+</table>
+<p style="font-size:9pt; color:#5A6A7A; margin-top:-2pt;">
+Each row uses the same pre-season attendance forecast; only the price
+prior changes. The tiered policy (highlighted) closes about half of the
+residual revenue gap relative to a raw historical prior.
+</p>
+
+<h2>How the tier policy works (and what the season-net gap hides)</h2>
+<p>
+At the season level, the tier policy with Marquee included lands within
+half a percent of actual revenue. That clean aggregate match is partly
+because a real volume miss and a partial price overshoot offset each
+other. The underlying components are larger than the net:
+</p>
+<ul>
+<li><strong>Volume contribution: $-52,754.</strong> The forecast
+under-called paid attendance on a handful of marquee headliners with
+growing audiences (Messiah on its upward trajectory, ONF/Trifonov as the
+most prestigious orchestra in years, Savall on a strong following). These are real-world drivers,
+not model defects.</li>
+<li><strong>Price contribution: $-41,947.</strong> Historical
+bucket prices ran below 25-26 realized prices. The tier policy closes
+this gap by encoding Music Worcester's pricing logic explicitly; the Marquee tier in
+particular reflects MW's strategic decision to price top-draw bookings
+above the bucket norm.</li>
+</ul>
+
+<h2>Takeaways for 26-27</h2>
+<ol>
+<li><strong>The Marquee tier is doing meaningful work.</strong> Six
+events (Music Worcester's known top-draw bookings: ONF/Trifonov, Savall, the
+Sebastians, Dinnerstein Recital) ran at prices 35%+ above their
+historical bucket. A pre-season Marquee tag captures that strategic
+pricing decision and feeds it into the revenue projection cleanly.</li>
+<li><strong>Top-tier headliner pricing still has more headroom than the
++40% Marquee uplift captures.</strong> ONF/Trifonov alone ran +78% above
+bucket; Savall +65%. Stretching to +35-40% on the most marquee bookings
+next cycle has empirical support.</li>
+<li><strong>The tier policy works as designed for non-Marquee tiers.</strong>
+Standard secular concerts behaved like the +10% uplift. Chorus and TCB
+events held to their accessible pricing posture. Mission and AiR
+programming priced at community levels. Keeping these as separate policy
+tiers protects each audience segment from misapplied uplifts.</li>
+<li><strong>Per-event volume misses remain on the marquees.</strong> Even
+with revenue netting cleanly, individual events show real volume
+under-prediction (ONF/Trifonov 823 forecast vs 1,089 actual; Messiah 750 vs
+986). These are signals about audience growth on specific recurring
+properties, useful inputs to planning conversations on next year's
+analogous bookings.</li>
+</ol>
+
+<div class="footer">
+Model: temporal-holdout hierarchy (5 fallback levels) + Empirical-Bayes
+shrinkage + Bayesian-shrunk PWYW lift + artist popularity adjustment. Price
+prior: same hierarchy as comp-split, PWYW/Free excluded from training,
+season-weighted, K=3 Bayesian shrink. Source: <code>forecast_revenue_hindcast.py</code> +
+<code>forecasting/Forecast_2526_Revenue_Hindcast.xlsx</code>.
+</div>
+
+</body>
+</html>

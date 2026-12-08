@@ -18,9 +18,9 @@ Patron and event analytics for Music Worcester (a WPI engagement, by Nolichucky 
 
 The three stages are chained by files on disk, not imports. Each stage's output is the next stage's input.
 
-1. **Sales/patron processing** — `MWSalesSumm.ipynb` (or `MWSalesSumm_run.py`). Reads `SalesforceLatest.csv` + `EventManifest.xlsx` + `Budget/EventPnL.xlsx` + several roster CSVs. Writes `DataMerge.csv` (full processed transaction table), `Patrons.csv` (per-patron metrics: RFM, segment, growth, retention), `RetChurnRates.csv`, `summary_Patrons.xlsx`. Logic lives in `MW_functions.py` (load/merge/geocode/segment) and `Model_functions.py` (RFM, growth, segment assignment).
+1. **Sales/patron processing** — `MWSalesSumm_run.py`. Reads `SalesforceLatest.csv` + the three-table event catalog (`venues.csv`, `event_classification.csv`, `instance_overrides.csv`) + several roster CSVs. Writes `DataMerge.csv` (full processed transaction table), `Patrons.csv` (per-patron metrics: RFM, segment, growth, retention), `RetChurnRates.csv`, `summary_Patrons.xlsx`. Logic lives in `MW_functions.py` (load/merge/geocode/segment), `Model_functions.py` (RFM, growth, segment assignment), and `sources/` (adapter + event catalog).
 2. **Donor classification** — `DonorClassifier.py` (or `.ipynb`). Reads `Patrons.csv` + `DonationsLatest.xlsx`. Writes per-tranche sheets to `donors/`.
-3. **Forecasting** — `forecast_*.py`. Reads `DataMerge.csv` + `EventManifest.xlsx`. Writes to `forecasting/`.
+3. **Forecasting** — `forecast_*.py`. Reads `DataMerge.csv` + `event_classification.csv` + `venues.csv`. Writes to `forecasting/`.
 
 Before re-running stage 1 against a fresh Salesforce export, run `repair_salesforce_export.py` first — the SF export intermittently corrupts rows with extended-ASCII characters by eating a field separator, which silently drops transactions downstream. The repair rewrites `SalesforceLatest.csv` in place (original to `.bak`).
 
@@ -38,9 +38,19 @@ Before re-running stage 1 against a fresh Salesforce export, run `repair_salesfo
 
 `forecast_2526_full_season.py` produces the headline deliverable (`forecasting/Forecast_2526_FullSeason.xlsx`); `forecast_2526_comparison.py` produces the per-event diagnostic table.
 
-## EventManifest.xlsx
+## Event catalog (three-table)
 
-Hand-curated technical source of truth for event attributes — one row per `InstanceId`, raw codes. It is the only `.xlsx` tracked in git (whitelisted in `.gitignore`); all other `.xlsx`/`.csv` data files are gitignored. Edits go through this round-trip: `event_manifest_guide.py` exports a human-readable `Event_Catalog.xlsx` for staff review → staff edit the catalog → `sync_catalog_to_manifest.py` writes edits back to the manifest → `derive_price_tiers.py` re-derives computed columns. The manifest is backed up to `EventManifest.xlsx.bak.<date>_<reason>` before any scripted edit; preserve that convention.
+The event catalog is three CSVs in the repo root, together replacing the retired `EventManifest.xlsx`:
+
+- **`venues.csv`** — one row per venue. Fields: `EventVenue`, `default_capacity`, `venue_type`. Edit `default_capacity` here and it propagates to every event that doesn't carry an explicit capacity.
+- **`event_classification.csv`** — one row per logical EventId. Holds `EventName`, `EventDate`, `EventVenue`, `EventStatus`, `EventType`, `EventLoB`, `EventClass`, `EventGenre`, `EventSubGenre`, `EventRepeat`, `PriceTier`, `Pricing`, `FestivalRole`, `VenueConfig`, `EventCapacity`, `needs_capacity_review`, `include_in_analytics`, `notes`. Edit the file directly; the pipeline reads it live.
+- **`instance_overrides.csv`** — small exception ledger. Capacity overrides when per-instance differs from both classification and venue default, plus `include_in_analytics=False` for non-performance instances (rehearsals, test previews, receptions).
+
+Capacity resolution chain (first non-null wins): `instance_overrides.EventCapacity` → `event_classification.EventCapacity` → `venues.default_capacity` → NaN.
+
+Virtual and Live performances are **separate rows with separate EventIds** — never the same EventId with an EventType override. For older-era cases where Live and Virtual shared one SF EventId (Messiah '21, Messiah 2025/2026 Livestream+OnDemand pairs), the SF adapter's `_INSTANCE_EVENT_REMAP` in `sources/salesforce_mw.py` rewrites specific InstanceIds to a synthetic `<parent>_V` EventId that then gets its own classification row.
+
+On a fresh SF pull, any EventId in sales but missing from classification is auto-appended as a placeholder by `sources/event_catalog.py:_append_missing_events_to_classification`. Patterns like `subscription`, `test`, `template` auto-flag `include_in_analytics=False`; everything else gets `needs_capacity_review=True` and a notes field asking for human classification.
 
 ## Conventions
 

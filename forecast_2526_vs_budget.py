@@ -3,7 +3,7 @@
 
 Sources:
   - '25-26 Sales as of 4.9.26.xlsx'  — revenue actuals, budget goals, ticket counts
-  - anon_DataMerge.csv + EventManifest.xlsx — attendance model training data
+  - anon_DataMerge.csv + event_classification.csv — attendance model training data
   - forecast_artist_adjustment.py     — Bayesian artist adjustment layer
 
 Output: forecasting/Forecast_2526_vs_Budget.xlsx with two sheets:

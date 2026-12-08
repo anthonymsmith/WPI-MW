@@ -21,10 +21,19 @@ LGRAY  = "#E8EDF2"
 
 
 def collect():
-    em = pd.read_excel("EventManifest.xlsx", sheet_name="EventManifest")
+    # Three-table catalog replaces the retired EventManifest.xlsx
+    em = pd.read_csv("event_classification.csv")
     df = pd.read_csv("anon_DataMerge.csv")
     df.columns = df.columns.str.strip()
     em.columns = em.columns.str.strip()
+    # Derive Season from EventDate (manifest had it precomputed)
+    em['EventDate'] = pd.to_datetime(em['EventDate'], errors='coerce')
+    _y = em['EventDate'].dt.year
+    _start = _y.where(em['EventDate'].dt.month >= 7, _y - 1)
+    em['Season'] = (
+        _start.astype('Int64').astype(str).str[-2:] + '-' +
+        (_start + 1).astype('Int64').astype(str).str[-2:]
+    ).where(em['EventDate'].notna(), None)
     role = em.drop_duplicates("EventId")[
         ["EventId", "EventName", "Season", "EventClass", "EventVenue", "FestivalRole"]
     ]

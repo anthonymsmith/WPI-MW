@@ -32,7 +32,7 @@ MIN_N    = 3      # row threshold same as comp_split
 SHRINK_K = 3      # match comp_split shrinkage
 
 # Per-tier price-uplift policy. Uses the `PriceTier` column on
-# `EventManifest.xlsx` (derived 2026-05-19). Tier definitions:
+# `event_classification.csv` (derived 2026-05-19). Tier definitions:
 #   Marquee                  — top-draw bookings tagged pre-season as
 #                              priced-up (Trifonov-class, marquee festivals)
 #   Headliner / Prestige     — top-tier commercial bookings

@@ -146,7 +146,7 @@ def main():
     print("Loading inputs…")
     patrons = pd.read_csv("Patrons.csv", low_memory=False)
     merged  = pd.read_csv("DataMerge.csv", low_memory=False)
-    manifest = pd.read_excel("EventManifest.xlsx")
+    manifest = pd.read_csv("event_classification.csv")  # three-table catalog (manifest retired)
     donors = load_donor_data()
     print(f"  patrons: {len(patrons):,}  ·  donor rows: {len(donors):,}")
 

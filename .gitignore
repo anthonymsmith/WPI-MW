@@ -5,7 +5,6 @@
 !event_classification.csv
 !instance_overrides.csv
 *.xlsx
-!EventManifest.xlsx
 *.xls
 *.xlsm
 *.pdf
