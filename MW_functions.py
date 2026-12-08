@@ -25,7 +25,6 @@ from datetime import datetime, timedelta
 from time import perf_counter
 import hashlib
 import xml.etree.ElementTree as ET
-import sources
 import matplotlib.pyplot as plt
 import requests
 from requests.exceptions import RequestException
@@ -59,41 +58,6 @@ def _elapsed(start):
     return f'{timedelta(seconds=perf_counter() - start).total_seconds():.2f}'
 
 
-def load_event_manifest(manifest_file, logger):
-    """Load event manifest from Excel; remove test events, standardize dates and defaults, sort by date."""
-    start = perf_counter()
-
-    # Load event manifest file and fix column names
-    event_df = pd.read_excel(manifest_file, sheet_name='EventManifest')
-    logger.debug(f'Raw Event Manifest {event_df.head()}')
-
-    # Fix dates
-    event_df['EventDate'] = pd.to_datetime(event_df['EventDate'].copy()).dt.date
-
-    # Remove test events (na=False keeps NaN-name rows instead of silently dropping them)
-    event_df = event_df[~event_df['EventName'].str.contains('test', case=False, na=False)]
-    logger.debug(f'Event shape {event_df.shape}')
-
-    # Fill missing values
-    columns_to_fill = ['EventGenre', 'EventClass', 'EventStatus', 'EventSubGenre', 'EventVenue']
-    event_df[columns_to_fill] = event_df[columns_to_fill].fillna('None')
-    event_df['EventCapacity'] = event_df['EventCapacity'].fillna(1)
-
-    # Sort dataframe
-    event_df = event_df.sort_values(by=['EventDate', 'EventName', 'EventInstance'], ascending=False)
-
-    logger.info(f'Events loaded. Execution Time: {_elapsed(start)}')
-
-    return event_df
-def load_sales_file(sales_file, yearsOfData, logger):
-    """Back-compat shim. Delegates to sources.salesforce_mw.load.
-
-    Preserved so compare_cutoffs.py and other analysis scripts that call
-    `mw.load_sales_file(...)` keep working without edits. New code should
-    use `sources.load('salesforce_mw', ...)` or `sources.salesforce_mw.load(...)`
-    directly. See canonical_schema.py for the adapter contract.
-    """
-    return sources.salesforce_mw.load(sales_file, yearsOfData, logger)
 def sales_initial_prep(df, logger):
     """Fill missing values, generate SHA-256 AccountIds, and drop test events.
 
@@ -1031,21 +995,6 @@ def get_zip_plus4(street, city, state, zipcode):
         if zip4_element is not None:
             return zip4_element.text
     return None
-def update_zip_plus4_info(df, RFMScoreThreshold):
-    """Add ZIP+4 extension for records above RFMScoreThreshold that are missing it."""
-    # Check if ZIP+4 exists and if conditions are met
-    if df['RFMScore'] > RFMScoreThreshold and pd.isnull(df['ZIP+4']):
-        # Call get_zip_plus4
-        zip_plus4 = get_zip_plus4(df['Address'], df['City'], df['State'], df['ZIP'])
-        # If get_zip_plus4 returns a value, assign it to df['ZIP+4']
-        if zip_plus4 is not None:
-            df['ZIP+4'] = df['ZIP'] + '-' + zip_plus4
-    return df
-
-import pandas as pd
-
-import pandas as pd
-
 def calculate_retention_and_churn(df, logger=None):
     """
     Calculate Year-over-Year (YoY) and 3-Year cumulative retention and churn rates for patrons.
