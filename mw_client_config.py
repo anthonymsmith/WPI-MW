@@ -66,7 +66,13 @@ MW_CONFIG = ClientConfig(
         "Mission",
         "Prestige",
     ),
-    # patron_score_genres populated later — needs to match actual genre values
+    patron_score_genres=(
+        "Classical",
+        "Choral",
+        "Contemporary",
+        "Dance",
+        "Bach",
+    ),
 
     # Excluded discount-code patterns (MW: chorus comp codes etc.)
     excluded_discount_patterns=(

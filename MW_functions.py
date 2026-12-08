@@ -406,7 +406,7 @@ def combine_sales_and_events(sales_df, event_df, logger):
     logger.info(f'Sales and events merging. Execution Time: {_elapsed(start)}')
 
     return se_df
-def final_processing_and_output(df, output_file, logger, processDonations):
+def final_processing_and_output(df, output_file, config, logger, processDonations):
     """
     Aggregate sales by order/event/ticket type, optionally adjust subscription
         donation amounts, and write full and anonymized output CSVs.
@@ -486,7 +486,8 @@ def final_processing_and_output(df, output_file, logger, processDonations):
     # row only.
 
     # Strip to final set up columns for transaction file output.
-    # We're dropping patron attribute information from the transaction file, but keeping them for patron details.
+    # Patron attribute count columns (venue/class/genre) come from config
+    # instead of being hardcoded here — client-variable in Phase 0.
     output_cols = [
                    'AccountName','AccountId','ContactId',
                    #'FirstName', 'LastName', 'Address', 'City', 'State', 'ZIP', 'ContactEmail', 'Email',
@@ -497,9 +498,9 @@ def final_processing_and_output(df, output_file, logger, processDonations):
                    'Quantity', 'ItemPrice', 'IsComp', 'TicketTotal', 'PriceLevel', 'AmountPaid', 'DonationName', 'DonationAmount',#'Total',
                    'DiscountCode', 'DiscountTotal', 'PreDiscountTotal', 'UnitDiscount', 'UnitDiscountType',
                    'ChorusMember','DuesTxn','Student','Subscriber','PatronStatus',
-                   'Choral','Bach','Classical', 'Contemporary', 'Dance',
-                    'Standard', 'Headliner', 'Prestige', 'Mission',
-                    'Mechanics Hall', 'JMAC', 'The Hanover Theatre', 'Tuckerman Hall',
+                   *config.patron_score_genres,
+                   *config.patron_score_classes,
+                   *config.patron_score_venues,
     ]
 
     # write results to output file for only output columns.
@@ -708,6 +709,7 @@ def get_patron_details(df,
                        anonymized,
                        new_threshold,
                        reengaged_threshold,
+                       config,
                        logger):
     """
     Orchestrate the full patron detail pipeline: filter transactions, calculate
@@ -725,9 +727,10 @@ def get_patron_details(df,
                            'FirstName', 'LastName', 'Address', 'City', 'State', 'ZIP', 'Email',
                            'Quantity', 'ItemPrice', 'OrderModifiedDate', 'EventDate', 'EventName',
                            'PatronStatus', 'Subscriber', 'ChorusMember', 'DuesTxn', 'Season', 'Student',
-                           'EventGenre', 'Choral', 'Bach', 'Classical', 'Contemporary', 'Dance',
-                           'Headliner', 'Prestige', 'Standard', 'Mission',
-                           'Mechanics Hall', 'Tuckerman Hall', 'JMAC', 'The Hanover Theatre',
+                           'EventGenre',
+                           *config.patron_score_genres,
+                           *config.patron_score_classes,
+                           *config.patron_score_venues,
                            'DiscountCode', 'PreDiscountTotal', 'DiscountTotal']
         df = df[initial_columns]
         df = df.sort_values(['AccountId', 'OrderModifiedDate'])
@@ -757,11 +760,14 @@ def get_patron_details(df,
         df = df.sort_values(by=['OrderModifiedDate'])
         last_entry_df = df.drop_duplicates('AccountId', keep='last')
 
+        _genre_scores = [f'{g}Score' for g in config.patron_score_genres]
+        _class_scores = [f'{c}Score' for c in config.patron_score_classes]
+        _venue_scores = [f'{v}Score' for v in config.patron_score_venues]
         keep_columns = ['AccountName', 'AccountId', 'ContactId', 'FirstName', 'LastName', 'Email', 'Address', 'City', 'State', 'ZIP',
                         'PatronStatus',
-                        'ClassicalScore', 'ChoralScore', 'ContemporaryScore', 'DanceScore', 'BachScore',
-                        'HeadlinerScore', 'PrestigeScore', 'StandardScore', 'MissionScore',
-                        'Mechanics HallScore', 'The Hanover TheatreScore', 'Tuckerman HallScore', 'JMACScore',
+                        *_genre_scores,
+                        *_class_scores,
+                        *_venue_scores,
                         'PreferredEventGenre', 'EventGenreTopScore', 'EventGenreStrength', 'EventGenreEntropy',
                         'PreferredEventVenue', 'EventVenueTopScore', 'EventVenueStrength', 'EventVenueEntropy',
                         'PreferredEventClass', 'EventClassTopScore', 'EventClassStrength', 'EventClassEntropy',
@@ -815,9 +821,9 @@ def get_patron_details(df,
                            'PreferredEventGenre', 'EventGenreTopScore', 'EventGenreStrength', 'EventGenreEntropy',
                            'PreferredEventVenue', 'EventVenueTopScore', 'EventVenueStrength', 'EventVenueEntropy',
                            'PreferredEventClass', 'EventClassTopScore', 'EventClassStrength', 'EventClassEntropy',
-                           'ClassicalScore', 'ChoralScore', 'ContemporaryScore', 'DanceScore', 'BachScore',
-                           'HeadlinerScore', 'PrestigeScore', 'StandardScore', 'MissionScore',
-                           'Mechanics HallScore', 'The Hanover TheatreScore', 'Tuckerman HallScore', 'JMACScore',
+                           *_genre_scores,
+                           *_class_scores,
+                           *_venue_scores,
                            'PatronStatus', 'Subscriber', 'ChorusMember', 'DuesTxn', 'FrequentBulkBuyer', 'Student',
                            'FullPriceRate',
                            'MonthsFromFirstEvent', 'MonthsToReturn', 'RecentEventYearsGap',

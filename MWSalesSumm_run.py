@@ -170,6 +170,7 @@ def main(config, output_file):
         # Final cleanup and write output file
         sales_events_df = mw.final_processing_and_output(sales_events_df,
                                                          output_file,
+                                                         config,
                                                          logger,
                                                          processDonations = True)
     else:
@@ -189,6 +190,7 @@ def main(config, output_file):
                                        anonymized,
                                        new_threshold,
                                        reengaged_threshold,
+                                       config,
                                        logger)
 
 if __name__ == '__main__':
