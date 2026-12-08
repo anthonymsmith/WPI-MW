@@ -76,9 +76,17 @@ _INSTANCE_EVENT_REMAP = {
     # WC Handel Messiah '21 virtual instances — share EventId a0S3o00001JujEy
     # with the Live 12/4/2021 performance in SF. Remapped to synthetic EventId
     # so they join the recurring "Virtual Messiah" series in classification
-    # (alongside Messiah Livestream 2024/2025, Messiah On Demand 2025, etc.).
+    # (alongside the Livestream/On Demand entries for other years).
     'a0F3o00000nij6O': 'a0S3o00001JujEy_V',  # Live Stream: 12/4/2021 at 8:00 PM
     'a0F3o00000nima0': 'a0S3o00001JujEy_V',  # On Demand: Dec 6-31, 2021
+
+    # Messiah Livestream / On Demand pairs — treat as a single Virtual event
+    # per year (Live Stream and On Demand are the same product, two delivery
+    # modes). 2022-2024 Messiah Virtuals were already single-entry; this
+    # restores that convention for 2025 and 2026. Remaps the On Demand
+    # InstanceId to the Livestream EventId.
+    'a0FVU0000042hUn': 'a0SVU000001eJzR',    # 2025 On Demand → Livestream 2025
+    'a0FVU000005VxqX': 'a0SVU000003Vu0z',    # 2026 On Demand → Livestream 2026
 }
 
 
