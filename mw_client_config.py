@@ -24,6 +24,7 @@ from forecast_config import (
     WEIGHTS,
     WORKING_DIR,
 )
+from mw_hierarchy import MW_HIERARCHY
 from mw_site_hooks import MWSiteHooks
 from sources.salesforce_mw import _INSTANCE_EVENT_REMAP
 
@@ -96,7 +97,10 @@ MW_CONFIG = ClientConfig(
     # Site hooks — client-specific pre-processing
     hooks=MWSiteHooks(),
 
-    # Donor tranches + hierarchy stay empty for now
+    # Forecast fallback hierarchy — typed buckets, previously inline 3-tuples
+    hierarchy=tuple(MW_HIERARCHY),
+
+    # Donor tranches stay empty for now
     # (populated in Phase 1 when those modules are extracted)
 )
 

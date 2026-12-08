@@ -546,25 +546,18 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
 
     # Fallback hierarchy driving both the combine_first chain (for the numeric
     # prediction) and the np.select chain (for the FallbackLevel label).
-    # Order is priority: the first WA_* col with a non-null value wins.
-    # sf_eligible: whether this level participates in the "× SF ratio" variant
-    # when WA_psf/WA_p/WA_f1 are all missing. Primary_SF (WA_psf) and Repeat
-    # (WA_rep) are special-cased before this list; F5 is appended dynamically
-    # when f5 is provided.
-    hierarchy = [
-        ('WA_p',   'Primary (Class+Venue+LoB+SubGenre)', False),
-        ('WA_f1',  'F1 (Class+Venue+SubGenre)',          True),
-        ('WA_f2',  'F2 (Class+Venue+Genre)',             True),
-        ('WA_f3',  'F3 (Class+Venue)',                   True),
-        ('WA_f3a', 'F3a (Class+VenueType+SubGenre)',     False),
-        ('WA_f3b', 'F3b (Class+VenueType)',              False),
-        ('WA_f4',  'F4 (SubGenre)',                      False),
-    ]
+    # Lives as a typed list[HierarchyBucket] on the client config now
+    # (Phase 0 step 6). Order is priority: the first WA_* col with a
+    # non-null value wins. Primary_SF (WA_psf) and Repeat (WA_rep) are
+    # special-cased before this list; F5 is appended dynamically when
+    # f5 is provided.
+    from mw_hierarchy import MW_HIERARCHY
+    hierarchy = MW_HIERARCHY
 
     # Base (non-SF) prediction: WA_rep → hierarchy → optional WA_f5.
     base = fc['WA_rep']
-    for wa_col, _, _ in hierarchy:
-        base = base.combine_first(fc[wa_col])
+    for bucket in hierarchy:
+        base = base.combine_first(fc[bucket.wa_col])
     if f5 is not None:
         base = base.combine_first(fc['WA_f5'])
 
@@ -587,24 +580,24 @@ def predict_model_a(events_df, repeat_model, primary_sf, sf_ratio,
     conditions = [fc['WA_psf'].notna(), fc['WA_rep'].notna(), fc['WA_p'].notna()]
     choices = ['Primary_SF (Class+Venue+LoB+SubGenre+SF)',
                'Repeat (EventRepeat)',
-               hierarchy[0][1]]
+               hierarchy[0].label]
 
     tail = hierarchy[1:]
 
     # SF-ratio variants over eligible tail levels
     cum_isna = pd.Series(True, index=fc.index)
-    for wa_col, label, sf_eligible in tail:
-        if sf_eligible:
-            conditions.append(apply_ratio & cum_isna & fc[wa_col].notna())
-            choices.append(label.split(' (')[0] + ' × SF ratio')
-        cum_isna = cum_isna & fc[wa_col].isna()
+    for bucket in tail:
+        if bucket.sf_eligible:
+            conditions.append(apply_ratio & cum_isna & fc[bucket.wa_col].notna())
+            choices.append(bucket.label.split(' (')[0] + ' × SF ratio')
+        cum_isna = cum_isna & fc[bucket.wa_col].isna()
 
     # Plain variants over all tail levels
     cum_isna = pd.Series(True, index=fc.index)
-    for wa_col, label, _ in tail:
-        conditions.append(cum_isna & fc[wa_col].notna())
-        choices.append(label)
-        cum_isna = cum_isna & fc[wa_col].isna()
+    for bucket in tail:
+        conditions.append(cum_isna & fc[bucket.wa_col].notna())
+        choices.append(bucket.label)
+        cum_isna = cum_isna & fc[bucket.wa_col].isna()
 
     fc['FallbackLevel'] = np.select(conditions, choices, default='F5 (EventClass)')
 
@@ -794,10 +787,11 @@ def main():
     # crash mid-write doesn't corrupt the existing file and a file open in
     # Excel can't abort the run. Dot-prefix + .xlsx suffix satisfies both the
     # pandas extension check and keeps the staging file hidden on macOS.
-    out_path = "forecasting/Forecast_2526_Comparison.xlsx"
-    tmp_path = "forecasting/.Forecast_2526_Comparison.staging.xlsx"
+    _season_tag = FORECAST_SEASON.replace('-', '')
+    out_path = f"forecasting/Forecast_{_season_tag}_Comparison.xlsx"
+    tmp_path = f"forecasting/.Forecast_{_season_tag}_Comparison.staging.xlsx"
     with pd.ExcelWriter(tmp_path, engine="openpyxl") as writer:
-        out.to_excel(writer, sheet_name="2526_Comparison", index=False)
+        out.to_excel(writer, sheet_name=f"{_season_tag}_Comparison", index=False)
         name_model.sort_values('NameSeasons', ascending=False).to_excel(
             writer, sheet_name="Name_History", index=False)
     try:
