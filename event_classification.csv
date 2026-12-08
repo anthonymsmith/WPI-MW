@@ -79,7 +79,7 @@ a0SVU000000JfnR,Imani Winds & Boston Brass,2/14/25,Tuckerman Hall,Complete,Live,
 a0SVU000000JiyD,Rodney Marsalis Big Brass,1/24/25,Mechanics Hall,Complete,Live,Concert,Standard,Contemporary,Jazz,Marsalis,Standard,,,Full,,False,True,
 a0SVU000000T9MT,Yo-Yo Ma 25,1/10/25,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Cello,Yo-Yo,Marquee,,,Full,1400,False,True,
 a0SVU000000JWNZ,Women's Ensemble Holiday 2024,12/22/24,Trinity Lutheran,Complete,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
-a0SVU000000wO1x,Messiah Livestream 2024,12/7/24,Mechanics Hall,Complete,Virtual,,Standard,Choral,Messiah,Virtual Messiah,Standard,,,Virtual,200,False,True,
+a0SVU000000wO1x,Messiah Virtual 2024,12/7/24,Mechanics Hall,Complete,Virtual,,Standard,Choral,Messiah,Virtual Messiah,Standard,,,Virtual,200,False,True,
 a0SVU000000JVsv,Handel Messiah 2024,12/7/24,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
 a0SVU000000JitN,TCB: Christmas Cantatas 2024,12/6/24,First Unitarian,Complete,Live,TCB,Standard,Bach,Cantata,,TCB,,Side,,250,False,True,
 a0SVU000000Jhu5,Maxim Vengerov and Polina Osetinskaya,11/17/24,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Violin,Vengarov,Marquee,,,Full,,False,True,
@@ -109,7 +109,7 @@ a0S3o00001MPoBk,NSO Ukraine,2/9/24,Mechanics Hall,Complete,Live,Concert,Headline
 a0S3o00001MPntB,Tchaikovsky Trio,1/24/24,JMAC,Complete,Live,Concert,Prestige,Classical,Chamber,Armstrong,Prestige,,,,,False,True,
 a0S3o00001JFgL7,Women's Ensemble Holiday 2023,12/17/23,Trinity Lutheran,Complete,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
 a0S3o00001MPnoV,Handel Messiah 2023,12/2/23,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
-a0S3o00001LRTml,Messiah 2023 Live Stream,12/2/23,Mechanics Hall,Complete,Virtual,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,300,False,True,
+a0S3o00001LRTml,Messiah Virtual 2023,12/2/23,Mechanics Hall,Complete,Virtual,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,300,False,True,
 a0S3o00001MPnho,Esmail Meets Bach,11/10/23,Mechanics Hall,Complete,Live,AiR,Mission,Choral,Chor Orch,,AiR,,,Small,600,False,True,
 a0S3o00001MPn6Q,Midori & Festival Strings Lucerne,11/3/23,Mechanics Hall,Complete,Live,Concert,Headliner,Classical,Violin,,Headliner,,,Full,,False,True,
 a0S3o00001MPn1E,The Knights & Chris Thile,10/27/23,Mechanics Hall,Complete,Live,Concert,Prestige,Contemporary,World/Crossover,Knights,Prestige,,,Full,,False,True,
@@ -133,7 +133,7 @@ a0S3o00001LT85B,Czech National Orchestra,2/17/23,Mechanics Hall,Complete,Live,Co
 a0S3o00001LT8ry,Katharine Dain Soprano Recital,2/12/23,Razzo Hall,Complete,Live,Concert,Standard,Classical,Vocal,,Standard,,,,,False,True,
 a0S3o00001LT819,Women's Ensemble Holiday Concert '22,12/18/22,Trinity Lutheran,Canceled,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,False,EventStatus=Canceled
 a0S3o00001LT7vf,The Worcester Chorus: Messiah '22,12/3/22,Mechanics Hall,Complete,Live,Concert,Headliner,Choral,Messiah,Messiah,Headliner,,,Full,,False,True,
-a0S3o00001LfsMo,Messiah 2022 (Performance Video),12/3/22,Mechanics Hall,Complete,Virtual,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,300,False,True,
+a0S3o00001LfsMo,Messiah Virtual 2022,12/3/22,Mechanics Hall,Complete,Virtual,,Headliner,Choral,Messiah,Virtual Messiah,Headliner,,,Virtual,300,False,True,
 a0S3o00001LT8nD,Dinnerstein Piano and Cello Recital,11/19/22,Tuckerman Hall,Complete,Live,AiR,Prestige,Classical,Cello,Dinnerstein,AiR,,,,,False,True,
 a0S3o00001LT7nC,Brian Stokes Mitchell,11/4/22,Mechanics Hall,Complete,Live,Concert,Standard,Contemporary,Broadway,,Standard,,,Small,600,False,True,
 a0S3o00001LT7eU,Bela Fleck & Abigail Washburn,10/28/22,Mechanics Hall,Complete,Live,Concert,Headliner,Contemporary,Americana,Bela,Headliner,,,Full,,False,True,
@@ -157,7 +157,7 @@ a0S3o00001JuilS,Swan Lake '22,2/25/22,The Hanover Theatre,Canceled,Live,,Headlin
 a0S3o00001JvDLn,Polish Baltic Philharmonic,2/11/22,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,,Standard,,,Full,,False,True,
 a0S3o00001JvDIU,The Knights with Aaron Diehl,1/14/22,Mechanics Hall,Complete,Live,Concert,Standard,Classical,Orchestra,Knights,Standard,,,Full,,False,True,
 a0S3o00001JvDg2,The Worcester Chorus Women's Ensemble Holiday Concert '21,12/19/21,Trinity Lutheran,Complete,Live,Concert,Standard,Choral,Chor Wom,Women,Chorus,,,,,False,True,
-a0S3o00001JujEy_V,Messiah '21 Virtual,12/4/21,Mechanics Hall,Complete,Virtual,Concert,Headliner,Choral,Messiah,Virtual Messiah,,,,Virtual,500,False,True,"Synthetic EventId for 2021 Virtual Messiah streaming instances (Live Stream + On Demand), remapped from Live parent a0S3o00001JujEy in sources/salesforce_mw.py"
+a0S3o00001JujEy_V,Messiah Virtual 2021,12/4/21,Mechanics Hall,Complete,Virtual,Concert,Headliner,Choral,Messiah,Virtual Messiah,,,,Virtual,500,False,True,"Synthetic EventId for 2021 Virtual Messiah streaming instances (Live Stream + On Demand), remapped from Live parent a0S3o00001JujEy in sources/salesforce_mw.py"
 a0S3o00001JvDeu,Naledi Masilo,11/20/21,JMAC,Complete,Live,Concert,Mission,Contemporary,Jazz,,Mission,,,,,False,True,
 a0Sd0000000BMkp,VIP Drink Ticket,11/12/21,DeteP,Complete,Misc,,,,,,,,,,,False,False,"admin — VIP Drink Ticket, not a real event"
 a0S3o00001JvDcZ,Merz Trio,11/12/21,JMAC,Complete,Live,Concert,Standard,Classical,Violin,,Standard,,,,,False,True,
