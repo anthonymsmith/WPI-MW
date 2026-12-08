@@ -4,10 +4,11 @@ Add a new source by creating sources/<vendor>.py with a public `load(path,
 yearsOfData, logger) -> pd.DataFrame`. Register it in `_ADAPTERS` below and
 it becomes available via `MWSalesSumm_run.py --source <vendor>`.
 
-See canonical_schema.py for the DataFrame contract adapters must satisfy.
+See arts_core/canonical/schema.py for the DataFrame contract adapters
+must satisfy.
 """
 
-import canonical_schema
+from arts_core.canonical import schema as canonical_schema
 
 from . import salesforce_mw
 
