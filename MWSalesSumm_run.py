@@ -128,15 +128,15 @@ def main(config, output_file):
 
         # Client-specific sales normalization (venue name canonicalization etc.)
         if config.hooks is not None:
-            sales_df = config.hooks.normalize_sales(sales_df, logger)
+            sales_df = config.hooks.normalize_sales(sales_df, config, logger)
 
-        # Determine venue and initial segments — roster file names come from config
-        sales_df = mw.venue_and_attribute_processing(
-            sales_df,
-            config.roster_files['ChorusMember'],
-            config.roster_files['BoardCorporator'],
-            logger,
-        )
+        # Client-specific roster-based patron flags (chorus, board, dues, student)
+        if config.hooks is not None:
+            sales_df = config.hooks.pre_patron_flags(sales_df, config, logger)
+
+        # Core: Subscriber flag + EventName coercion. No client-specific
+        # arguments needed now that roster flags moved to hooks.
+        sales_df = mw.venue_and_attribute_processing(sales_df, logger)
 
         # Build event catalog from the three-table structure (venues.csv,
         # event_classification.csv, instance_overrides.csv) + the sales frame.

@@ -99,34 +99,18 @@ def sales_initial_prep(df, logger):
 
     logger.info(f'Initial sales prep complete. Execution Time: {_elapsed(start)}')
     return df
-def venue_and_attribute_processing(sales_df, chorus_list_file, board_file, logger):
+def venue_and_attribute_processing(sales_df, logger):
     """
-    Standardize venue names and add patron attribute flags.
+    Add Subscriber flag derived from EventName_sales (current/previous/never).
 
-        Flags: ChorusMember (chorus list or Dues discount), DuesTxn, Student,
-        and Subscriber (current season computed dynamically). Board/corporator
-        status applied from board_file.
+    Client-specific pre-processing — venue name canonicalization + roster-
+    based patron flags (ChorusMember, PatronStatus, DuesTxn, Student) —
+    now lives in config.hooks.normalize_sales / pre_patron_flags, called
+    from main() before this function. Phase 0 step 3+4.
     """
     start = perf_counter()
-    # Clean up venue names — fill NaN with sentinel. Client-specific venue
-    # normalization moved to config.hooks.normalize_sales (called by main()
-    # before this function). Phase 0 step 3.
+    # VenueName fallback for pure-NaN rows (adapter-agnostic)
     sales_df['VenueName_sales'] = sales_df['VenueName_sales'].fillna('None')
-
-    # Chorus members: from the chorus member list or from use of DUES discount
-    chorus_members = set(pd.read_excel(chorus_list_file, usecols=['Account Name']).dropna()['Account Name'])
-    sales_df['ChorusMember'] = sales_df['AccountName'].isin(chorus_members)
-
-    # Board/corporator status: merge on FirstName + LastName
-    board_df = pd.read_csv(board_file).dropna()
-    board_df[['FirstName', 'LastName']] = board_df['AccountName'].str.split(pat=' ', n=1, expand=True)
-    sales_df = sales_df.merge(board_df[['FirstName', 'LastName', 'PatronStatus']],
-                               on=['FirstName', 'LastName'], how='left')
-    sales_df['PatronStatus'] = sales_df['PatronStatus'].fillna('patron')
-
-    sales_df['DuesTxn'] = sales_df['DiscountCode'].str.contains("Chorus Dues", na=False)
-    sales_df['ChorusMember'] = sales_df['ChorusMember'] | sales_df['DuesTxn']
-    sales_df['Student'] = sales_df['TicketType'].str.contains("Student", na=False)
 
     sales_df['EventName_sales'] = sales_df['EventName_sales'].astype(str)
 
