@@ -76,6 +76,15 @@ def load_data():
     )
     em['EventCapacity'] = em['EventCapacity'].fillna(em['_venue_cap'])
     em = em.drop(columns=['_venue_cap'])
+    # Derive Season (fiscal Jul-Jun) from EventDate — classification doesn't
+    # carry it directly; event_catalog.py does the same derivation.
+    em['EventDate'] = pd.to_datetime(em['EventDate'], errors='coerce')
+    _y = em['EventDate'].dt.year
+    _start = _y.where(em['EventDate'].dt.month >= 7, _y - 1)
+    em['Season'] = (
+        _start.astype('Int64').astype(str).str[-2:] + '-' +
+        (_start + 1).astype('Int64').astype(str).str[-2:]
+    ).where(em['EventDate'].notna(), None)
     df.columns = df.columns.str.strip()
 
     for c in ['EventType', 'EventStatus', 'TicketStatus']:

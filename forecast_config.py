@@ -103,6 +103,14 @@ def load_data_eval():
     )
     event_manifest['EventCapacity'] = event_manifest['EventCapacity'].fillna(event_manifest['_venue_cap'])
     event_manifest = event_manifest.drop(columns=['_venue_cap'])
+    # Derive Season (fiscal Jul-Jun) from EventDate — same as event_catalog.py.
+    event_manifest['EventDate'] = pd.to_datetime(event_manifest['EventDate'], errors='coerce')
+    _y = event_manifest['EventDate'].dt.year
+    _start = _y.where(event_manifest['EventDate'].dt.month >= 7, _y - 1)
+    event_manifest['Season'] = (
+        _start.astype('Int64').astype(str).str[-2:] + '-' +
+        (_start + 1).astype('Int64').astype(str).str[-2:]
+    ).where(event_manifest['EventDate'].notna(), None)
 
     history_df.columns = history_df.columns.str.strip()
     history_df['EventDate'] = pd.to_datetime(history_df.get('EventDate'), errors='coerce')
