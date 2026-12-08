@@ -77,8 +77,8 @@ if not logger.handlers:
     c_handler.setLevel(numeric_level)
     logger.addHandler(c_handler)
 
-# input file names
-manifest_file = 'EventManifest.xlsx'            # Manually created with event attributes
+# input file names (event catalog = venues.csv + event_classification.csv + instance_overrides.csv,
+# read directly by sources/event_catalog.py — no filename variable needed here)
 chorus_file   = 'Worcester Chorus current members.xlsx'  # Chorus members (manual)
 regions_file  = 'regions_computed.csv'          # Region mapping
 board_file    = 'BoardCorporators.csv'          # Board/corporators
@@ -100,12 +100,12 @@ yearsOfData         = 15     # transaction history to keep
 new_threshold       = 250    # days since First Event for "New"
 reengaged_threshold = 2.5    # years since previous event for "Returning"
 
-logger.info('Input files:  %s, %s, %s', manifest_file, sales_file, regions_file)
+logger.info('Input files:  %s, %s', sales_file, regions_file)
 logger.info('Output file:  %s', output_file)
 logger.info('Mode: %s  Source: %s', 'anonymized' if anonymized else 'full', source)
 
 
-def main(manifest_file, sales_file, regions_file, output_file):
+def main(sales_file, regions_file, output_file):
     """Orchestrate stage-1 processing: load sales + event catalog, produce DataMerge + Patrons."""
     if not anonymized:
         logger.info('Using full dataset')
@@ -179,7 +179,7 @@ def main(manifest_file, sales_file, regions_file, output_file):
 if __name__ == '__main__':
     try:
         start = perf_counter()
-        main(manifest_file, sales_file, regions_file, output_file)
+        main(sales_file, regions_file, output_file)
         elapsed = timedelta(seconds=(perf_counter() - start)).total_seconds()
         print(f'Success. Total Time: {elapsed:.2f}s')
     except Exception:
