@@ -1,0 +1,76 @@
+# Nolichucky Arts Core — Python package metadata.
+#
+# Phase 1 of the extraction: arts_core/ is a self-contained Python
+# package, importable via `from arts_core.* import ...`. For now it
+# lives inside the Music Worcester client repo as a staging area.
+# Once stable, it moves to its own git repo (nolichucky-arts-core)
+# and the MW client repo installs it via:
+#
+#   pip install -e ../nolichucky-arts-core
+#   # or, when published to a private registry:
+#   pip install git+https://github.com/nolichucky/arts-core.git@v0.2.0
+#
+# Nothing MW-specific is allowed inside this package. Client-variable
+# values live in each client's ClientConfig instance; client-specific
+# pre-processing lives in SiteHooks implementations.
+
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nolichucky-arts-core"
+version = "0.1.0.dev0"
+description = "Reusable patron and event analytics library for performing arts clients."
+readme = "../README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [
+    { name = "Anthony Smith", email = "anthonymsmith@gmail.com" },
+]
+keywords = ["arts-analytics", "patron-analytics", "performing-arts", "forecasting"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+# Runtime deps match what the MW client already uses in production.
+# Keep this list minimal — anything client-specific belongs in the
+# client repo's requirements, not here.
+dependencies = [
+    "pandas>=1.5",
+    "numpy>=1.23",
+    "requests>=2.28",      # artist_signals (Wikipedia/Deezer lookups)
+]
+
+[project.optional-dependencies]
+# For running the core's own test suite
+test = [
+    "pytest>=7.0",
+]
+
+[project.urls]
+Homepage      = "https://github.com/anthonymsmith/WPI-MW"
+Documentation = "https://claude.ai/artifact/485juhwQtcnof5HExzJPWq"
+
+# Flat package layout with "arts_core" as the sole top-level package.
+# When this directory moves to its own repo the build-backend finds
+# arts_core/ at the repo root exactly the same way.
+[tool.setuptools.packages.find]
+where   = [".."]
+include = ["arts_core*"]
+exclude = [
+    "tests*",                # tests live beside the client code for now;
+                             # they'll move into arts_core/tests when the
+                             # package extracts to its own repo
+    "*.deliverables*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["../tests"]
+addopts   = "-q"
