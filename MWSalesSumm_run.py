@@ -28,8 +28,8 @@ from datetime import timedelta
 from pathlib import Path
 from time import perf_counter
 
-import MW_functions as mw
 import arts_core.sources as sources
+from arts_core.pipelines.stage1 import run_stage1, Stage1Options, Stage1Outputs
 from mw_client_config import MW_CONFIG
 
 DEFAULT_DATA_DIR = str(MW_CONFIG.working_dir)
@@ -108,95 +108,25 @@ logger.info('Output file:  %s', output_file)
 logger.info('Mode: %s  Source: %s', 'anonymized' if anonymized else 'full', config.source)
 
 
-def main(config, output_file):
-    """Orchestrate stage-1 processing: load sales + event catalog, produce DataMerge + Patrons.
+_outputs = Stage1Outputs(
+    data_merge=output_file,
+    anon_data_merge=anon_output_file,
+    rates=rates_file,
+    patrons=patrons_file,
+)
+_options = Stage1Options(
+    anonymized=anonymized,
+    rfm_score_threshold=RFMScoreThreshold,
+    get_lat_long=GetLatLong,
+    new_threshold=new_threshold,
+    reengaged_threshold=reengaged_threshold,
+)
 
-    Takes a ClientConfig instance. In Phase 1, this becomes the only
-    argument (output paths move onto config too) and the logic moves into
-    arts-core/pipelines/stage1.py.
-    """
-    if not anonymized:
-        logger.info('Using full dataset')
-
-        # Source adapter converts a vendor ticket export to the canonical schema
-        # (see canonical_schema.py). Default source is salesforce_mw.
-        sales_df = sources.load(config.source, config.sales_file,
-                                config.years_of_data, logger, config=config)
-
-        # Source-agnostic initial cleanup (AccountId hash, test-event filter, NA fills)
-        sales_df = mw.sales_initial_prep(sales_df, logger)
-
-        # Client-specific sales normalization (venue name canonicalization etc.)
-        if config.hooks is not None:
-            sales_df = config.hooks.normalize_sales(sales_df, config, logger)
-
-        # Client-specific roster-based patron flags (chorus, board, dues, student)
-        if config.hooks is not None:
-            sales_df = config.hooks.pre_patron_flags(sales_df, config, logger)
-
-        # Core: Subscriber flag + EventName coercion. No client-specific
-        # arguments needed now that roster flags moved to hooks.
-        sales_df = mw.venue_and_attribute_processing(sales_df, logger)
-
-        # Build event catalog from the three-table structure (venues.csv,
-        # event_classification.csv, instance_overrides.csv) + the sales frame.
-        # Replaces load_event_manifest; produces the equivalent event_df shape.
-        # Returns excluded_instance_ids for instance-level exclusions.
-        from arts_core.catalog.loader import load_event_catalog
-        event_df, excluded_instance_ids = load_event_catalog(sales_df, logger)
-
-        # Drop sales rows for instance-level exclusions (rehearsals, previews,
-        # receptions, "do not use" tests) so they don't flow into DataMerge.
-        if excluded_instance_ids:
-            before = len(sales_df)
-            sales_df = sales_df[~sales_df['InstanceId_sales'].isin(excluded_instance_ids)].copy()
-            logger.info('Dropped %s sales rows for instance-level exclusions',
-                        f'{before - len(sales_df):,}')
-
-        # Merge sales with event attributes
-        sales_events_df = mw.combine_sales_and_events(sales_df,
-                                                  event_df,
-                                                  logger)
-
-        # Audit merged frame against the canonical schema (warns-only, non-gating)
-        sources.validate_canonical(sales_events_df, source=config.source, logger=logger)
-
-        # Determine event counts for genres, classes, and venues
-        #sales_events_df = mw.genre_counts(sales_events_df, logger)
-        sales_events_df = mw.event_counts(sales_events_df, logger, event_column='EventGenre')  # Count genres
-        sales_events_df = mw.event_counts(sales_events_df, logger, event_column='EventClass')  # Count classes
-        sales_events_df = mw.event_counts(sales_events_df, logger, event_column='EventVenue')  # Count venues
-
-        # Final cleanup and write output file
-        sales_events_df = mw.final_processing_and_output(sales_events_df,
-                                                         output_file,
-                                                         config,
-                                                         logger,
-                                                         processDonations = True)
-    else:
-        logger.info(f'Using anonymized dataset')
-        sales_events_df= mw.load_anonymized_dataset(anon_output_file, logger)
-
-    rates_df = mw.calculate_retention_and_churn(sales_events_df,logger)
-    rates_df.to_csv(rates_file)
-    logger.info(f'Retention rate data written to {rates_file}')
-
-# Final write patron details file
-    patrons_df = mw.get_patron_details(sales_events_df,
-                                       rates_df,
-                                       RFMScoreThreshold, GetLatLong,
-                                       config.regions_file,
-                                       patrons_file,
-                                       anonymized,
-                                       new_threshold,
-                                       reengaged_threshold,
-                                       config,
-                                       logger)
 
 if __name__ == '__main__':
     try:
         start = perf_counter()
-        main(config, output_file)
+        run_stage1(config, outputs=_outputs, options=_options, logger=logger)
         elapsed = timedelta(seconds=(perf_counter() - start)).total_seconds()
         print(f'Success. Total Time: {elapsed:.2f}s')
     except Exception:
