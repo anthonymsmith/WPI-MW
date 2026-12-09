@@ -10,20 +10,27 @@ must satisfy.
 
 from arts_core.canonical import schema as canonical_schema
 
-from . import salesforce_mw
+from . import salesforce_pm
 
 _ADAPTERS = {
-    'salesforce_mw': salesforce_mw.load,
+    'salesforce_pm': salesforce_pm.load,
+    # Back-compat alias — MW_CONFIG used this name pre-Phase-1.
+    'salesforce_mw': salesforce_pm.load,
 }
 
 
-def load(source, path, yearsOfData, logger):
-    """Dispatch to the named adapter and return its canonical frame."""
+def load(source, path, yearsOfData, logger, config=None):
+    """Dispatch to the named adapter and return its canonical frame.
+
+    `config` is a ClientConfig instance; adapters that need client-
+    specific values (e.g., the SF-PM adapter's instance_event_remap)
+    read them from it. Legacy adapters that ignore config still work.
+    """
     if source not in _ADAPTERS:
         raise ValueError(
             f"Unknown source {source!r}. Available: {sorted(_ADAPTERS)}"
         )
-    return _ADAPTERS[source](path, yearsOfData, logger)
+    return _ADAPTERS[source](path, yearsOfData, logger, config=config)
 
 
 def available_sources():

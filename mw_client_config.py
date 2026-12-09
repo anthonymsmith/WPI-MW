@@ -26,7 +26,28 @@ from forecast_config import (
 )
 from mw_hierarchy import MW_HIERARCHY
 from mw_site_hooks import MWSiteHooks
-from sources.salesforce_mw import _INSTANCE_EVENT_REMAP
+
+
+# Instance-level EventId remapping — MW-specific adapter overrides.
+# Certain older-era InstanceIds share an EventId with a Live performance but
+# are actually different events (virtual streaming). Remapping them to a
+# synthetic EventId lets them be classified separately in
+# event_classification.csv. The synthetic EventId must have a matching row
+# in event_classification.csv. See [[project-wpi-instance-overrides]].
+MW_INSTANCE_EVENT_REMAP = {
+    # WC Handel Messiah '21 virtual instances — share EventId a0S3o00001JujEy
+    # with the Live 12/4/2021 performance in SF. Remapped to synthetic EventId
+    # so they join the recurring "Virtual Messiah" series in classification.
+    'a0F3o00000nij6O': 'a0S3o00001JujEy_V',  # Live Stream: 12/4/2021 at 8:00 PM
+    'a0F3o00000nima0': 'a0S3o00001JujEy_V',  # On Demand: Dec 6-31, 2021
+
+    # Messiah Livestream / On Demand pairs — treat as a single Virtual event
+    # per year (Live Stream and On Demand are the same product, two delivery
+    # modes). 2022-2024 Messiah Virtuals were already single-entry; this
+    # restores that convention for 2025 and 2026.
+    'a0FVU0000042hUn': 'a0SVU000001eJzR',    # 2025 On Demand → Livestream 2025
+    'a0FVU000005VxqX': 'a0SVU000003Vu0z',    # 2026 On Demand → Livestream 2026
+}
 
 
 MW_CONFIG = ClientConfig(
@@ -34,8 +55,8 @@ MW_CONFIG = ClientConfig(
     client_name="Music Worcester",
     working_dir=Path(WORKING_DIR),
 
-    # Source
-    source="salesforce_mw",
+    # Source — the vendor-generic SF Patron Manager adapter
+    source="salesforce_pm",
     sales_file="SalesforceLatest.csv",
     years_of_data=15,
 
@@ -50,7 +71,7 @@ MW_CONFIG = ClientConfig(
     lift_shrinkage_k=LIFT_SHRINKAGE_K,
 
     # Adapter-level remap (virtual-of-shared-EventId cases)
-    instance_event_remap=dict(_INSTANCE_EVENT_REMAP),
+    instance_event_remap=MW_INSTANCE_EVENT_REMAP,
 
     # ─── Fields below populated incrementally in later Phase 0 steps ───
 

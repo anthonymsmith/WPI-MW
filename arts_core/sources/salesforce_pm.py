@@ -66,42 +66,24 @@ _SF_TO_CANONICAL = {
 }
 
 
-# Instance-level EventId remapping: certain older-era InstanceIds share an
-# EventId with a Live performance but are actually different events (virtual
-# streaming). Remapping them to a synthetic EventId lets them be classified
-# separately in event_classification.csv (as their own Virtual event) rather
-# than relying on per-instance EventType overrides. The synthetic EventId
-# must have a matching row in event_classification.csv.
-_INSTANCE_EVENT_REMAP = {
-    # WC Handel Messiah '21 virtual instances — share EventId a0S3o00001JujEy
-    # with the Live 12/4/2021 performance in SF. Remapped to synthetic EventId
-    # so they join the recurring "Virtual Messiah" series in classification
-    # (alongside the Livestream/On Demand entries for other years).
-    'a0F3o00000nij6O': 'a0S3o00001JujEy_V',  # Live Stream: 12/4/2021 at 8:00 PM
-    'a0F3o00000nima0': 'a0S3o00001JujEy_V',  # On Demand: Dec 6-31, 2021
+def _remap_instance_event_ids(sales_df, remap, logger):
+    """Rewrite EventId_sales for InstanceIds in `remap`.
 
-    # Messiah Livestream / On Demand pairs — treat as a single Virtual event
-    # per year (Live Stream and On Demand are the same product, two delivery
-    # modes). 2022-2024 Messiah Virtuals were already single-entry; this
-    # restores that convention for 2025 and 2026. Remaps the On Demand
-    # InstanceId to the Livestream EventId.
-    'a0FVU0000042hUn': 'a0SVU000001eJzR',    # 2025 On Demand → Livestream 2025
-    'a0FVU000005VxqX': 'a0SVU000003Vu0z',    # 2026 On Demand → Livestream 2026
-}
-
-
-def _remap_instance_event_ids(sales_df, logger):
-    """Rewrite EventId_sales for InstanceIds in _INSTANCE_EVENT_REMAP."""
-    if not _INSTANCE_EVENT_REMAP:
+    `remap` is a dict {InstanceId → synthetic EventId}. Typically supplied
+    via ClientConfig.instance_event_remap. Used for older-era shared-EventId
+    cases where a virtual performance needs to be separated from its Live
+    parent (see MW's Messiah '21 case). Empty dict is a no-op.
+    """
+    if not remap:
         return sales_df
-    remap_target = sales_df['InstanceId_sales'].map(_INSTANCE_EVENT_REMAP)
+    remap_target = sales_df['InstanceId_sales'].map(remap)
     mask = remap_target.notna()
     n = int(mask.sum())
     if n:
         sales_df.loc[mask, 'EventId_sales'] = remap_target[mask]
         logger.info(
             'Remapped %s sales rows to synthetic EventIds (%s InstanceIds configured)',
-            f'{n:,}', len(_INSTANCE_EVENT_REMAP)
+            f'{n:,}', len(remap)
         )
     return sales_df
 
@@ -165,7 +147,7 @@ def _repair_sf_export(sales_file, logger):
     logger.info(f'Repaired {len(breaks)} extended-ASCII field-boundary breaks in {sales_file}')
 
 
-def load(sales_file, yearsOfData, logger):
+def load(sales_file, yearsOfData, logger, config=None):
     """Load and canonicalize a Music Worcester Salesforce ticket export.
 
     Returns a DataFrame with canonical column names, SF-specific sidecar
@@ -185,7 +167,9 @@ def load(sales_file, yearsOfData, logger):
     sales_df = sales_df.rename(columns=_SF_TO_CANONICAL)
 
     # Remap specific InstanceIds to synthetic EventIds (see _INSTANCE_EVENT_REMAP).
-    sales_df = _remap_instance_event_ids(sales_df, logger)
+    # Client-specific instance→synthetic EventId remap (if any) comes from config.
+    remap = config.instance_event_remap if config is not None else {}
+    sales_df = _remap_instance_event_ids(sales_df, remap, logger)
 
     # Date dtype conversions the pipeline downstream relies on
     sales_df['OrderModifiedDate'] = pd.to_datetime(sales_df['OrderModifiedDate'], errors='coerce')

@@ -42,7 +42,7 @@ def test_mw_config_loads_successfully():
     """Real MW_CONFIG instantiates without errors and has non-trivial content."""
     from mw_client_config import MW_CONFIG
     assert MW_CONFIG.client_name == "Music Worcester"
-    assert MW_CONFIG.source == "salesforce_mw"
+    assert MW_CONFIG.source == "salesforce_pm"
     assert MW_CONFIG.forecast_season  # not empty
     assert MW_CONFIG.season_weights  # has 19-20 through current
     assert "19-20" in MW_CONFIG.season_weights

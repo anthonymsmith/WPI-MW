@@ -29,7 +29,7 @@ from pathlib import Path
 from time import perf_counter
 
 import MW_functions as mw
-import sources
+import arts_core.sources as sources
 from mw_client_config import MW_CONFIG
 
 DEFAULT_DATA_DIR = str(MW_CONFIG.working_dir)
@@ -121,7 +121,7 @@ def main(config, output_file):
         # Source adapter converts a vendor ticket export to the canonical schema
         # (see canonical_schema.py). Default source is salesforce_mw.
         sales_df = sources.load(config.source, config.sales_file,
-                                config.years_of_data, logger)
+                                config.years_of_data, logger, config=config)
 
         # Source-agnostic initial cleanup (AccountId hash, test-event filter, NA fills)
         sales_df = mw.sales_initial_prep(sales_df, logger)
