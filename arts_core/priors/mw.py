@@ -99,6 +99,56 @@ ARTIST_SIGNAL_WEIGHTS = {
 EVENT_TYPES_COUNTED = ('Live', 'Virtual', 'Subscriptions')
 
 
+# ─── Donor-classification seeds ─────────────────────────────────────────
+#
+# MW's tranche thresholds — new clients can import these as starting
+# values and override per their donor-history reality. Thresholds are
+# denominated in USD for dollar amounts and months for recency windows.
+DONOR_MAJOR_LIFETIME     = 5000   # Lifetime significant-gift threshold for Major Patrons
+DONOR_MAJOR_GIFT_MIN     = 500    # Single-gift threshold for a "significant" donation
+DONOR_ACTIVE_MONTHS      = 18     # Donation recency for "active donor"
+DONOR_PRIME_RECENCY      = 12     # Ticket recency for Prime Non-Donor Prospects
+DONOR_GROWTH_RECENCY     = 18     # Ticket recency for Growth Prospects
+DONOR_MIN_SEASON_GIFT    = 100    # Minimum gift amount counted toward season determination
+
+# Propensity-score weights per tranche. Each tuple list sums to 1.0
+# (or close) and drives the _propensity_score() weighted combination.
+# Field names match Patrons.csv columns + some derived _-prefixed
+# columns computed inside the classifier.
+DONOR_T1_MAJOR_WEIGHTS = [
+    ('AverageDonation',  0.25), ('Regularity',       0.22),
+    ('GrowthScore',      0.15), ('_DonorDueScore',   0.10),
+    ('_IsChorus',        0.10), ('_PatronRank',      0.10),
+    ('_SubscriberRank',  0.08),
+]
+DONOR_T2_GROWTH_WEIGHTS = [
+    ('GrowthScore',      0.23), ('AYM',              0.22),
+    ('Regularity',       0.13), ('_DonorDueScore',   0.10),
+    ('AverageDonation',  0.10), ('_PatronRank',      0.12),
+    ('_SubscriberRank',  0.10),
+]
+DONOR_T3_ACTIVE_WEIGHTS = [
+    ('_DonorDueScore',   0.27), ('Regularity',       0.22),
+    ('AverageDonation',  0.15), ('RFMScore',         0.13),
+    ('_PatronRank',      0.13), ('_SubscriberRank',  0.10),
+]
+DONOR_T4_DORMANT_WEIGHTS = [
+    ('_DormantRecency',  0.27), ('RFMScore',         0.22),
+    ('AverageDonation',  0.20), ('Regularity',       0.13),
+    ('_IsChorus',        0.09), ('_PatronRank',      0.09),
+]
+DONOR_T5_PRIME_WEIGHTS = [
+    ('AYM',              0.20), ('GrowthScore',      0.22),
+    ('RFMScore',         0.18), ('Regularity',       0.14),
+    ('_PatronRank',      0.12), ('_SubscriberRank',  0.14),
+]
+DONOR_T6_LAPSED_WEIGHTS = [
+    ('AverageDonation',  0.37), ('RFMScore',         0.22),
+    ('Regularity',       0.14), ('_PatronRank',      0.14),
+    ('_SubscriberRank',  0.13),
+]
+
+
 # ─── Fallback hierarchy shape ──────────────────────────────────────────
 #
 # Default list[HierarchyBucket] topology for a classical/choral presenter.

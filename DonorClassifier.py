@@ -36,17 +36,21 @@ import sys
 import numpy as np
 import pandas as pd
 
+# Generic donor-prospect scoring helpers live in arts_core.donor.classifier
+# as of Phase 1 step 10. Imported here for use throughout this script; the
+# leading underscores are retained for compatibility with existing call sites.
+from arts_core.donor.classifier import (
+    _norm_name,
+    _best_match,
+    _last_gift_season_endpoint,
+    _compute_donor_due,
+    _propensity_score as _propensity_score_pure,
+)
 
-def _norm_name(s):
-    """Lowercase, collapse internal whitespace, strip — for cross-source name matching.
 
-    Patrons.csv (from Salesforce exports) and DonationsLatest.xlsx both carry raw
-    AccountName strings whose casing and whitespace can differ. Normalizing both
-    sides before any set/merge closes silent-drop gaps noted in review.
-    """
-    if pd.isna(s):
-        return ''
-    return re.sub(r'\s+', ' ', str(s)).strip().lower()
+def _propensity_score(frame, components):
+    """Thin wrapper that threads this script's `logger` into the pure helper."""
+    return _propensity_score_pure(frame, components, logger=logger)
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -215,14 +219,7 @@ logger.info('%s donor accounts have no matching patron record (name mismatch or 
 # Fuzzy matching operates on display names (not normalized keys) so staff see real matches
 _patron_names = sorted(set(patrons_df['AccountName'].dropna()))
 
-def _best_match(name, candidates, cutoff=0.60):
-    """Return (best_match, score) for name against candidates, or ('', 0.0)."""
-    hits = difflib.get_close_matches(name, candidates, n=1, cutoff=cutoff)
-    if not hits:
-        return '', 0.0
-    score = difflib.SequenceMatcher(None, name.lower(), hits[0].lower()).ratio()
-    return hits[0], round(score, 2)
-
+# _best_match moved to arts_core.donor.classifier (Phase 1 step 10)
 _results = unmatched_donors['Account Name'].apply(
     lambda n: pd.Series(_best_match(n, _patron_names), index=['SuggestedMatch', 'MatchScore'])
 )
@@ -324,85 +321,14 @@ df['_SubscriberRank']    = df['Subscriber'].map(_subscriber_rank).fillna(0).asty
 
 # Seasonal due score — replaces _DonationFreshness for active donor tranches
 # Staggered season endpoints: Fall = Jan 31, Spring = Jul 31
-def _last_gift_season_endpoint(last_date, giving_season):
-    """Return the endpoint of the season that contains the last gift date."""
-    y, m = last_date.year, last_date.month
-    if giving_season == 'Fall':
-        return pd.Timestamp(y + 1, 1, 31) if m >= 8 else pd.Timestamp(y, 1, 31)
-    else:  # Spring
-        if 2 <= m <= 7:  return pd.Timestamp(y, 7, 31)
-        elif m >= 8:     return pd.Timestamp(y, 7, 31)
-        else:            return pd.Timestamp(y - 1, 7, 31)   # Jan is off-season for Spring
-
-def _compute_donor_due(row, today):
-    giving_season  = row.get('GivingSeason', 'Mixed')
-    last_date      = row.get('LastDonationDate')
-    months_since   = row.get('MonthsSinceLastDonation', 9999)
-
-    if pd.isna(last_date) or giving_season in ('Mixed', 'Both'):
-        # No single season — use annual cadence: 0 if gave within a year, else years elapsed
-        years_missed = int(months_since // 12) if months_since < 9999 else np.nan
-        return pd.Series({'SeasonsMissed': years_missed,
-                          '_DonorDueScore': max(0.0, 1.0 - months_since / 18.0)})
-
-    ep_month  = 1 if giving_season == 'Fall' else 7
-    last_ep   = _last_gift_season_endpoint(last_date, giving_season)
-
-    # Count completed season endpoints after the donor's last gift season
-    missed = sum(
-        1 for yr in range(last_ep.year, today.year + 2)
-        if last_ep < pd.Timestamp(yr, ep_month, 31) <= today
-    )
-
-    if missed == 0:
-        # Are we currently inside their giving season?
-        in_season = (giving_season == 'Fall'   and (today.month >= 8 or today.month == 1)) or \
-                    (giving_season == 'Spring' and 2 <= today.month <= 7)
-        score = 0.7 if in_season else 0.1
-    elif missed == 1:
-        score = 0.9
-    else:
-        score = 1.0
-
-    return pd.Series({'SeasonsMissed': float(missed), '_DonorDueScore': score})
-
+# _last_gift_season_endpoint moved to arts_core.donor.classifier (Phase 1 step 10)
+# _compute_donor_due moved to arts_core.donor.classifier (Phase 1 step 10)
 _due = df.apply(lambda row: _compute_donor_due(row, today), axis=1)
 df['SeasonsMissed']  = _due['SeasonsMissed']
 df['_DonorDueScore'] = _due['_DonorDueScore']
 
 
-def _propensity_score(frame, components):
-    """Return a 0–100 score: weighted sum of min-max normalized inputs.
-
-    NaN values are replaced with the tranche median before normalization.
-    When all values in a component are equal, that component contributes 0.5 × weight.
-    Missing columns are skipped with a warning — their weight is redistributed
-    proportionally across present components.
-    """
-    if frame.empty:
-        return pd.Series(dtype=float)
-
-    present   = [(col, w) for col, w in components if col in frame.columns]
-    missing   = [(col, w) for col, w in components if col not in frame.columns]
-    for col, _ in missing:
-        logger.warning('_propensity_score: column %r not in data — skipped. '
-                       'Re-run MWSalesSumm to generate updated Patrons.csv.', col)
-
-    # Redistribute weight of missing columns proportionally
-    total_w   = sum(w for _, w in present) or 1.0
-    score     = pd.Series(0.0, index=frame.index)
-    for col, weight in present:
-        s = frame[col].copy()
-        s = s.fillna(s.median() if s.notna().any() else 0.0)
-        lo, hi = s.min(), s.max()
-        if hi > lo:
-            s = (s - lo) / (hi - lo)
-        else:
-            s = pd.Series(0.5, index=frame.index)
-        score += (weight / total_w) * s
-    return (score * 100).round(1)
-
-
+# _propensity_score moved to arts_core.donor.classifier (Phase 1 step 10)
 # ---------------------------------------------------------------------------
 # Tranche classification (mutually exclusive — each patron appears at most once)
 # ---------------------------------------------------------------------------
