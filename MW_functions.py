@@ -20,7 +20,7 @@ import json
 import os
 import re
 import shutil
-import Model_functions as mod
+import arts_core.patrons as mod
 from datetime import datetime, timedelta
 from time import perf_counter
 import hashlib
