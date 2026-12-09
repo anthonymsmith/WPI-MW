@@ -11,7 +11,7 @@ import pandas as pd
 import numpy as np
 import os
 import warnings
-from forecast_artist_adjustment import apply_artist_adjustment, print_adjustment_summary
+from arts_core.forecast.artist_adj import apply_artist_adjustment, print_adjustment_summary
 # WEIGHTS, FORECAST_SEASON, assign_season_weight live in forecast_config now;
 # re-exported from this module so downstream `from forecast_2526_comparison
 # import WEIGHTS, …` imports keep working.

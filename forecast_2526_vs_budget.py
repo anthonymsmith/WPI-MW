@@ -4,7 +4,7 @@
 Sources:
   - '25-26 Sales as of 4.9.26.xlsx'  — revenue actuals, budget goals, ticket counts
   - anon_DataMerge.csv + event_classification.csv — attendance model training data
-  - forecast_artist_adjustment.py     — Bayesian artist adjustment layer
+  - arts_core.forecast.artist_adj     — Bayesian artist adjustment layer
 
 Output: forecasting/Forecast_2526_vs_Budget.xlsx with two sheets:
   EventDetail  — one row per event, revenue + attendance comparison
@@ -92,7 +92,7 @@ def load_model_data():
     hist_fc = predict_model_a(hist_actuals, repeat_model, primary_sf, sf_ratio,
                               primary, f1, f2, f3, f3a, f3b, f4, f5)
 
-    from forecast_artist_adjustment import apply_artist_adjustment
+    from arts_core.forecast.artist_adj import apply_artist_adjustment
     fc = apply_artist_adjustment(
         fc,
         merged_history=hist_fc,

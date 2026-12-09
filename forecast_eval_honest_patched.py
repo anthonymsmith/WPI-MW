@@ -16,7 +16,7 @@ from forecast_2526_comparison import (
     load_data, get_training_df, build_hierarchy_models,
     predict_model_a, cap_at_capacity,
 )
-from forecast_artist_adjustment import apply_artist_adjustment
+from arts_core.forecast.artist_adj import apply_artist_adjustment
 from forecast_config import EVAL_SEASONS  # noqa: F401
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)

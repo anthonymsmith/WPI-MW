@@ -18,7 +18,7 @@ from forecast_2526_comparison import (
     predict_model_a, predict_model_b, cap_at_capacity, print_metrics,
     FORECAST_SEASON, INCLUDE_COMPS,
 )
-from forecast_artist_adjustment import apply_artist_adjustment
+from arts_core.forecast.artist_adj import apply_artist_adjustment
 
 
 def _parse_args(argv=None):
@@ -96,7 +96,7 @@ def main(argv=None):
     )
 
     # --- posterior inspection ---------------------------------------------
-    from forecast_artist_adjustment import _build_model
+    from arts_core.forecast.artist_adj import _build_model
     model, _, _, centers = _build_model(hist_fc, hist_fc["Actual"], hist_fc["Pred_A"])
     print(f"\nPosterior (n_obs={model.n_obs}):")
     for k, v in model.posterior_summary().items():

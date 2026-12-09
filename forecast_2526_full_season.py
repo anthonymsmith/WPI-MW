@@ -27,9 +27,9 @@ from forecast_2526_comparison import (
     predict_model_a, cap_at_capacity, build_pwyw_lift, build_side_lift,
     INCLUDE_COMPS,
 )
-from forecast_artist_adjustment import apply_artist_adjustment
-from forecast_bucket_ci import apply_bucket_ci
-from forecast_comp_split import build_comp_rates, apply_comp_split
+from arts_core.forecast.artist_adj import apply_artist_adjustment
+from arts_core.forecast.bucket_ci import apply_bucket_ci
+from arts_core.forecast.comp_split import build_comp_rates, apply_comp_split
 from forecast_config import FORECAST_SEASON  # noqa: F401
 OUT_XLSX = f"forecasting/Forecast_{FORECAST_SEASON.replace('-', '')}_FullSeason.xlsx"
 
