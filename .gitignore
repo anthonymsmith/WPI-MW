@@ -17,6 +17,9 @@
 *.bak
 *.bak.*
 
+# Generated lifecycle outputs (contain patron data)
+patron_lifecycle*.html
+
 # Temp / OS
 ~$*
 .DS_Store
