@@ -26,6 +26,11 @@ from forecast_config import (
 )
 from mw_hierarchy import MW_HIERARCHY
 from mw_site_hooks import MWSiteHooks
+from arts_core.priors.mw import (
+    MW_JOURNEY_RULES,
+    MW_VALUE_TIERS,
+    MW_JOURNEY_MODEL,
+)
 
 
 # Instance-level EventId remapping — MW-specific adapter overrides.
@@ -120,6 +125,15 @@ MW_CONFIG = ClientConfig(
 
     # Forecast fallback hierarchy — typed buckets, previously inline 3-tuples
     hierarchy=tuple(MW_HIERARCHY),
+
+    # 2D segmentation — Journey × Value orthogonal axes.
+    # Journey rules are season-anchored (New / Returning / Re-engaged /
+    # At-Risk / Lapsed / Deep Lapsed). Value tiers are RFM-based
+    # (Best / High / Standard / Low). Seeded from arts_core.priors.mw —
+    # override per MW-specific tuning if those priors drift.
+    journey_rules=tuple(MW_JOURNEY_RULES),
+    value_tiers=tuple(MW_VALUE_TIERS),
+    journey_model=MW_JOURNEY_MODEL,
 
     # Donor tranches stay empty for now
     # (populated in Phase 1 when those modules are extracted)

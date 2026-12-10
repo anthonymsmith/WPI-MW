@@ -78,6 +78,16 @@ class ClientConfig:
     tranche_rules: Sequence = field(default_factory=tuple)
     tranche_weights: Mapping[str, float] = field(default_factory=dict)
 
+    # ─── Segmentation (Journey × Value) ──────────────────────── (Phase 1)
+    # Season-anchored journey-stage rules (SegmentRule list; predicates
+    # take (row, eval_season)) and snapshot-based value-tier rules
+    # (ValueTier list; predicates take (row)). See
+    # arts_core.patrons.segments for the dataclasses, priors.mw for
+    # MW's seed rule sets.
+    journey_rules: Sequence = field(default_factory=tuple)
+    value_tiers: Sequence = field(default_factory=tuple)
+    journey_model: Any = None   # Optional JourneyModel for stage grouping
+
     # ─── Forecast hierarchy ───────────────────────────────────── (Phase 1)
     # Will become list[HierarchyBucket] once that dataclass exists.
     hierarchy: Sequence = field(default_factory=tuple)

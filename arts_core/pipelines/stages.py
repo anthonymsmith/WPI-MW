@@ -30,7 +30,11 @@ import requests
 from requests.exceptions import RequestException
 
 # Processing functions
-_CITY_CORRECTIONS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'city_corrections.json')
+# city_corrections.json is client data (MW-specific city-name regex fixes);
+# lives in the client's working_dir. Search order: CWD (where
+# MWSalesSumm_run.py has chdir'd to the client's working_dir), then the
+# module's own directory as a fallback for legacy setups.
+_CITY_CORRECTIONS_BASENAME = 'city_corrections.json'
 
 
 def _load_city_corrections(logger):
@@ -40,12 +44,22 @@ def _load_city_corrections(logger):
     the leading "_comment" key if present. Fails loud on missing file so
     stage-1 can't silently skip the cleanup step.
     """
-    try:
-        with open(_CITY_CORRECTIONS_FILE, 'r') as f:
-            data = json.load(f)
-    except FileNotFoundError:
+    candidates = [
+        os.path.join(os.getcwd(), _CITY_CORRECTIONS_BASENAME),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), _CITY_CORRECTIONS_BASENAME),
+    ]
+    data = None
+    for path in candidates:
+        try:
+            with open(path, 'r') as f:
+                data = json.load(f)
+            logger.debug('Loaded city corrections from %s', path)
+            break
+        except FileNotFoundError:
+            continue
+    if data is None:
         raise FileNotFoundError(
-            f"city_corrections.json not found at {_CITY_CORRECTIONS_FILE}; "
+            f"{_CITY_CORRECTIONS_BASENAME} not found in cwd or module dir; "
             "stage-1 city normalization cannot run without it."
         )
     data.pop('_comment', None)
@@ -754,7 +768,47 @@ def get_patron_details(df,
         logger.info('Calculating Patron metrics...')
         metrics_df = mod.calculate_patron_metrics(df.copy(), logger)
 
+        # Per-patron season-attendance features — feed the season-anchored
+        # journey-stage rules (SegmentRule predicates read these via row.get).
+        # Note: `Season` was renamed to `LatestSeason` at line 737, but it's
+        # still per-transaction at this point — each row carries that
+        # transaction's event season.
+        _seasons_by_patron = (
+            df.dropna(subset=['LatestSeason'])
+              .groupby('AccountId')['LatestSeason']
+              .apply(lambda s: frozenset(s.unique()))
+        )
+        metrics_df['AttendedSeasons'] = metrics_df['AccountId'].map(_seasons_by_patron)
+        metrics_df['AttendedSeasons'] = metrics_df['AttendedSeasons'].apply(
+            lambda x: x if isinstance(x, frozenset) else frozenset()
+        )
+        metrics_df['FirstSeason'] = metrics_df['AttendedSeasons'].apply(
+            lambda s: min(s, key=lambda x: int(x.split('-')[0])) if s else None
+        )
+        metrics_df['LastAttendedSeason'] = metrics_df['AttendedSeasons'].apply(
+            lambda s: max(s, key=lambda x: int(x.split('-')[0])) if s else None
+        )
+
+        # Legacy segment (12-value) — kept for backward compat (DonorClassifier etc.)
         metrics_df['Segment'] = metrics_df.apply(mod.assign_segment, args=(new_threshold, reengaged_threshold), axis=1)
+
+        # 2D segmentation (Phase 1 step 14) — Journey × Value orthogonal axes.
+        # Only compute if config supplies both rule sets; otherwise leave columns
+        # unset so downstream code that doesn't know about them stays unaffected.
+        if getattr(config, 'journey_rules', ()) and getattr(config, 'value_tiers', ()):
+            from arts_core.patrons.segments import apply_segment_rules, apply_value_tiers
+            from datetime import datetime as _dt
+            # Current fiscal-year season from today's date
+            _today = _dt.today()
+            _s_start = _today.year if _today.month >= 7 else _today.year - 1
+            _eval_season = f'{str(_s_start)[-2:]}-{str(_s_start + 1)[-2:]}'
+            logger.info('Applying 2D segmentation (eval_season=%s)', _eval_season)
+            metrics_df['JourneyStage'] = apply_segment_rules(
+                metrics_df, config.journey_rules, _eval_season
+            )
+            metrics_df['ValueTier'] = apply_value_tiers(
+                metrics_df, config.value_tiers
+            )
 
         # Prune to one row per patron (most recent transaction address)
         df = df.sort_values(by=['OrderModifiedDate'])
@@ -815,7 +869,9 @@ def get_patron_details(df,
             missing_after.to_csv('bad_addresses.csv', index=False)
             logger.info(f'{count_missing_after} contacts missing Lat/Long (bad addresses); {count_missing_before - count_missing_after} new geocoded.')
 
-            output_cols = ['AccountName', 'ContactId', 'Segment', 'RFMScore', 'Lifespan', 'LatestSeason', 'RegionAssignment',
+            output_cols = ['AccountName', 'ContactId', 'Segment', 'JourneyStage', 'ValueTier',
+                           'FirstSeason', 'LastAttendedSeason',
+                           'RFMScore', 'Lifespan', 'LatestSeason', 'RegionAssignment',
                            'Recency (Months)', 'Frequency', 'AYM', 'GrowthScore', 'Regularity', 'Monetary',
                            'RecencyScore', 'FrequencyScore', 'MonetaryScore',
                            'PreferredEventGenre', 'EventGenreTopScore', 'EventGenreStrength', 'EventGenreEntropy',

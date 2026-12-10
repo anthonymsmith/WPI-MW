@@ -149,6 +149,160 @@ DONOR_T6_LAPSED_WEIGHTS = [
 ]
 
 
+# ─── Segmentation seeds (2D: Journey × Value) ──────────────────────────
+#
+# MW's starting rule sets for the two orthogonal segmentation axes.
+# Bolero-inspired: "New" is season-anchored (first-ever event is in the
+# current season), not a days-since-first threshold. "Re-engaged" fires
+# after a 2+ consecutive-season absence.
+#
+# Each client picks these up as seeds and overrides per their own
+# definitions / taxonomy. See arts_core.patrons.segments for the
+# SegmentRule and ValueTier dataclasses these instantiate.
+
+from arts_core.patrons.segments import (
+    SegmentRule,
+    ValueTier,
+    LifecycleStage,
+    JourneyModel,
+    seasons_since,
+)
+
+
+def _prev_season(eval_season: str, n: int = 1) -> str:
+    """Return the season label n fiscal years before eval_season."""
+    start = int(eval_season.split('-')[0])
+    new_start = start - n
+    new_end = new_start + 1
+    return f"{new_start % 100:02d}-{new_end % 100:02d}"
+
+
+# ─── Axis 1: Journey stages (season-anchored) ──────────────────────────
+
+MW_JOURNEY_RULES = [
+    # New: first-ever event is in eval_season
+    SegmentRule(
+        name="New",
+        predicate=lambda r, s: r.get('FirstSeason') == s,
+        description="First-ever event falls in this season",
+        rank=1,
+    ),
+    # Re-engaged: present this season after 2+ consecutive absent seasons.
+    # Checked before Returning so a long-gap return doesn't just read as
+    # "returning after one break".
+    SegmentRule(
+        name="Re-engaged",
+        predicate=lambda r, s: (
+            s in (r.get('AttendedSeasons') or ())
+            and r.get('FirstSeason') != s   # exclude truly new patrons
+            and _prev_season(s, 1) not in (r.get('AttendedSeasons') or ())
+            and _prev_season(s, 2) not in (r.get('AttendedSeasons') or ())
+        ),
+        description="Present this season after 2+ absent seasons",
+        rank=3,
+    ),
+    # Returning: present this season, attended at least one of the prior
+    # 2 seasons (gap of 0 or 1 season).
+    SegmentRule(
+        name="Returning",
+        predicate=lambda r, s: (
+            s in (r.get('AttendedSeasons') or ())
+            and r.get('FirstSeason') != s
+        ),
+        description="Present this season, continuing from recent activity",
+        rank=2,
+    ),
+    # At-Risk: absent this season, attended last season.
+    SegmentRule(
+        name="At-Risk",
+        predicate=lambda r, s: (
+            s not in (r.get('AttendedSeasons') or ())
+            and _prev_season(s, 1) in (r.get('AttendedSeasons') or ())
+        ),
+        description="Attended last season, absent this season",
+        rank=4,
+    ),
+    # Lapsed: 2 consecutive absent seasons through eval_season.
+    SegmentRule(
+        name="Lapsed",
+        predicate=lambda r, s: (
+            s not in (r.get('AttendedSeasons') or ())
+            and _prev_season(s, 1) not in (r.get('AttendedSeasons') or ())
+            and seasons_since(r.get('AttendedSeasons') or frozenset(), s) < 3
+        ),
+        description="Absent 2 consecutive seasons",
+        rank=5,
+    ),
+    # Deep Lapsed: 3+ absent seasons through eval_season.
+    SegmentRule(
+        name="Deep Lapsed",
+        predicate=lambda r, s: (
+            seasons_since(r.get('AttendedSeasons') or frozenset(), s) >= 3
+        ),
+        description="Absent 3+ consecutive seasons",
+        rank=6,
+    ),
+]
+
+
+# ─── Axis 2: Value tiers (RFM + Monetary cuts) ─────────────────────────
+
+MW_VALUE_TIERS = [
+    ValueTier(
+        name="Best",
+        predicate=lambda r: (
+            r.get('RFMScore', 0) >= 13
+            and r.get('Monetary', 0) >= 1500
+        ),
+        description="Top RFM + high lifetime spend",
+        rank=1,
+    ),
+    ValueTier(
+        name="High",
+        predicate=lambda r: r.get('RFMScore', 0) >= 10,
+        description="Strong RFM but short of Best threshold",
+        rank=2,
+    ),
+    ValueTier(
+        name="Standard",
+        predicate=lambda r: r.get('RFMScore', 0) >= 6,
+        description="Mid-range engagement",
+        rank=3,
+    ),
+    ValueTier(
+        name="Low",
+        predicate=lambda r: True,  # catch-all
+        description="Low engagement / comp-only",
+        rank=4,
+    ),
+]
+
+
+# ─── Journey model: stage grouping + healthy transitions ───────────────
+
+MW_JOURNEY_MODEL = JourneyModel(
+    stages=(
+        LifecycleStage("Acquisition", ("New",)),
+        LifecycleStage("Retention",   ("Returning",)),
+        LifecycleStage("Reactivation",("Re-engaged",)),
+        LifecycleStage("Decay",       ("At-Risk",)),
+        LifecycleStage("Churn",       ("Lapsed", "Deep Lapsed"), is_terminal=True),
+    ),
+    healthy_transitions=(
+        # New → Returning is the happy-path acquisition→retention flow
+        ("New", "Returning"),
+        # Returning → Returning is the long-tail loyal pattern
+        ("Returning", "Returning"),
+        # Re-engaged → Returning recovers a lapsed patron
+        ("Re-engaged", "Returning"),
+        # At-Risk → Returning catches a save
+        ("At-Risk", "Returning"),
+        # Lapsed → Re-engaged is a win-back
+        ("Lapsed", "Re-engaged"),
+    ),
+)
+
+
 # ─── Fallback hierarchy shape ──────────────────────────────────────────
 #
 # Default list[HierarchyBucket] topology for a classical/choral presenter.
