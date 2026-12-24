@@ -1,5 +1,5 @@
 """
-Music Worcester SiteHooks implementation.
+Music Worcester ClientHooks implementation.
 
 Phase 0 of the arts-core extraction: client-specific pre-processing
 extracted from MW_functions.py. Each method here replaces a specific
@@ -8,13 +8,13 @@ MW-only block that was previously hardcoded in the "shared" pipeline.
 In Phase 1, core pipeline functions call `config.hooks.<method>(df,
 config, logger)` at well-defined extension points, and the MW-specific
 logic lives entirely in this file. Non-MW clients supply their own
-implementation (or inherit NoOpSiteHooks for sensible defaults).
+implementation (or inherit NoOpClientHooks for sensible defaults).
 """
 
 import pandas as pd
 
 
-class MWSiteHooks:
+class MWClientHooks:
     """Music Worcester's pre-processing hooks."""
 
     def normalize_sales(self, df: pd.DataFrame, config, logger) -> pd.DataFrame:
@@ -30,7 +30,7 @@ class MWSiteHooks:
         df.loc[mask, 'VenueName_sales'] = 'Mechanics Hall'
         after = df['VenueName_sales'].astype(str).value_counts().get('Mechanics Hall', 0)
         if logger and after > before:
-            logger.debug('MWSiteHooks: normalized %s Mechanics Hall variants', after - before)
+            logger.debug('MWClientHooks: normalized %s Mechanics Hall variants', after - before)
         return df
 
     def pre_patron_flags(self, df: pd.DataFrame, config, logger) -> pd.DataFrame:
@@ -77,7 +77,7 @@ class MWSiteHooks:
 
         if logger:
             logger.debug(
-                'MWSiteHooks: flagged %s ChorusMember, %s DuesTxn, %s Student',
+                'MWClientHooks: flagged %s ChorusMember, %s DuesTxn, %s Student',
                 int(df['ChorusMember'].sum()),
                 int(df['DuesTxn'].sum()),
                 int(df['Student'].sum()),

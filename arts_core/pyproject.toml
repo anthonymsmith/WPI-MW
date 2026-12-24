@@ -12,7 +12,7 @@
 #
 # Nothing MW-specific is allowed inside this package. Client-variable
 # values live in each client's ClientConfig instance; client-specific
-# pre-processing lives in SiteHooks implementations.
+# pre-processing lives in ClientHooks implementations.
 
 [build-system]
 requires = ["setuptools>=65", "wheel"]

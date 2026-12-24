@@ -1,24 +1,24 @@
 """
-Template SiteHooks for a new Nolichucky arts client.
+Template ClientHooks for a new Nolichucky arts client.
 
 To adapt:
-  1. Rename this file to <client>_site_hooks.py
-  2. Rename TemplateSiteHooks to <Client>SiteHooks
+  1. Rename this file to <client>_client_hooks.py
+  2. Rename TemplateClientHooks to <Client>ClientHooks
   3. Override `normalize_sales` or `pre_patron_flags` as needed
   4. If neither override is needed, delete this file entirely and use
-     `hooks=NoOpSiteHooks()` in the client config
+     `hooks=NoOpClientHooks()` in the client config
 
 Both hook methods take (df, config, logger) and return the (possibly
-modified) DataFrame. See arts_core/site_hooks.py for the full protocol.
+modified) DataFrame. See arts_core/client_hooks.py for the full protocol.
 """
 
-from arts_core.site_hooks import NoOpSiteHooks
+from arts_core.client_hooks import NoOpClientHooks
 
 
-class TemplateSiteHooks(NoOpSiteHooks):
-    """Starter SiteHooks for a new client.
+class TemplateClientHooks(NoOpClientHooks):
+    """Starter ClientHooks for a new client.
 
-    By default, inherits NoOpSiteHooks (pass-through on both methods).
+    By default, inherits NoOpClientHooks (pass-through on both methods).
     Override methods below to add client-specific pre-processing.
     """
 
@@ -45,7 +45,7 @@ class TemplateSiteHooks(NoOpSiteHooks):
 
         Example (MW's actual hook): adds ChorusMember, PatronStatus,
         DuesTxn, Student flags from external roster files pointed to
-        by config.roster_files. See mw_site_hooks.py for the full MW
+        by config.roster_files. See mw_client_hooks.py for the full MW
         implementation.
 
         If this client has no rosters, delete this override and leave

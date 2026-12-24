@@ -16,7 +16,7 @@ from pathlib import Path
 
 from arts_core.config import ClientConfig
 # ★ When you rename the hook / hierarchy files, update these imports:
-from template_site_hooks import TemplateSiteHooks
+from template_client_hooks import TemplateClientHooks
 from template_hierarchy import TEMPLATE_HIERARCHY
 # Priors from MW — seed values. Override any that don't fit this client.
 from arts_core.priors.mw import (
@@ -92,7 +92,7 @@ TEMPLATE_CONFIG = ClientConfig(
     # geo_anchor=(lat, lon),                                    # city/venue coords if needed
 
     # ── Site hooks ───────────────────────────────────────────
-    hooks=TemplateSiteHooks(),                                  # swap for NoOpSiteHooks if nothing to hook
+    hooks=TemplateClientHooks(),                                  # swap for NoOpClientHooks if nothing to hook
 
     # ── Forecast hierarchy ────────────────────────────────────
     hierarchy=tuple(TEMPLATE_HIERARCHY),

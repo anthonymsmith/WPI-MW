@@ -1,5 +1,5 @@
 """
-SiteHooks protocol — client-specific pre-processing hooks.
+ClientHooks protocol — client-specific pre-processing hooks.
 
 Phase 0 of the arts-core extraction. Lets core pipeline functions
 delegate client-variable logic to a client-supplied hooks object. The
@@ -29,7 +29,7 @@ from typing import Protocol
 import pandas as pd
 
 
-class SiteHooks(Protocol):
+class ClientHooks(Protocol):
     """Protocol — any client-specific hooks object implements these."""
 
     def normalize_sales(self, df: pd.DataFrame, config, logger) -> pd.DataFrame:
@@ -41,7 +41,7 @@ class SiteHooks(Protocol):
         ...
 
 
-class NoOpSiteHooks:
+class NoOpClientHooks:
     """Default hooks — no client-specific logic. Suitable as a starting
     point for a new client where nothing special is needed yet."""
 

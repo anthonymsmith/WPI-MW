@@ -19,7 +19,7 @@ git init && git add -A && git commit -m "Initial import from clients/template"
 ```sh
 # e.g. for Worcester Chamber Music Society:
 mv template_client_config.py wcms_client_config.py
-mv template_site_hooks.py    wcms_site_hooks.py
+mv template_client_hooks.py    wcms_client_hooks.py
 mv template_hierarchy.py     wcms_hierarchy.py
 mv template_run.py           wcms_run.py
 ```
@@ -45,12 +45,12 @@ The essentials:
 - `excluded_discount_patterns` — client's specific discount code names
   to exclude from full-price rate
 - `regions_file` — usually `regions_computed.csv`
-- `hooks` — instance of your `<client>SiteHooks`
+- `hooks` — instance of your `<client>ClientHooks`
 - `hierarchy` — list of `HierarchyBucket` from your `<client>_hierarchy.py`
 
-### 4. Implement `*_site_hooks.py`
+### 4. Implement `*_client_hooks.py`
 
-The scaffold inherits `NoOpSiteHooks` and leaves both hooks as pass-through.
+The scaffold inherits `NoOpClientHooks` and leaves both hooks as pass-through.
 Override only what applies:
 
 - `normalize_sales(df, config, logger)` — if the vendor export carries venue
@@ -59,7 +59,7 @@ Override only what applies:
 - `pre_patron_flags(df, config, logger)` — if the client has roster-based
   patron flags (chorus membership, board, dues codes).
 
-If neither applies, delete the file and use `hooks=NoOpSiteHooks()` in the
+If neither applies, delete the file and use `hooks=NoOpClientHooks()` in the
 config.
 
 ### 5. Define `*_hierarchy.py`
@@ -114,7 +114,7 @@ repo and adjust the `FORECAST_SEASON` and `WEIGHTS` imports in
 | File | Purpose |
 |---|---|
 | `template_client_config.py` | `ClientConfig` instance — every field with sensible defaults + inline comment |
-| `template_site_hooks.py` | `SiteHooks` implementation inheriting `NoOpSiteHooks` |
+| `template_client_hooks.py` | `ClientHooks` implementation inheriting `NoOpClientHooks` |
 | `template_hierarchy.py` | `list[HierarchyBucket]` cloned from `priors.mw.DEFAULT_HIERARCHY_SHAPE` |
 | `template_run.py` | Thin stage-1 runner — argparse + logger + `run_stage1` call |
 | `forecast_config.py` | Season weights, forecast target season, eval windows |

@@ -46,6 +46,6 @@ def test_mw_config_loads_successfully():
     assert MW_CONFIG.forecast_season  # not empty
     assert MW_CONFIG.season_weights  # has 19-20 through current
     assert "19-20" in MW_CONFIG.season_weights
-    assert MW_CONFIG.hooks is not None  # MWSiteHooks instance
+    assert MW_CONFIG.hooks is not None  # MWClientHooks instance
     assert len(MW_CONFIG.hierarchy) == 7  # 7 buckets, Phase 0 step 6
     assert "Mechanics Hall" in MW_CONFIG.patron_score_venues

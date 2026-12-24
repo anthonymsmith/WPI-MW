@@ -12,6 +12,6 @@ Submodules:
 Note: a few functions still carry client-shaped behavior
 (_load_city_corrections reads a client file; state_and_city_processing
 applies MW's MA-focused city normalizations). These are flagged inline;
-they'll either move to SiteHooks, take a path from ClientConfig, or
+they'll either move to ClientHooks, take a path from ClientConfig, or
 accept the city-corrections dict as an argument in a follow-up.
 """

@@ -25,7 +25,7 @@ from forecast_config import (
     WORKING_DIR,
 )
 from mw_hierarchy import MW_HIERARCHY
-from mw_site_hooks import MWSiteHooks
+from mw_client_hooks import MWClientHooks
 from arts_core.priors.mw import (
     MW_JOURNEY_RULES,
     MW_VALUE_TIERS,
@@ -121,7 +121,7 @@ MW_CONFIG = ClientConfig(
     # geo_anchor = Worcester coords; add exact lat/lon when geo code moves out
 
     # Site hooks — client-specific pre-processing
-    hooks=MWSiteHooks(),
+    hooks=MWClientHooks(),
 
     # Forecast fallback hierarchy — typed buckets, previously inline 3-tuples
     hierarchy=tuple(MW_HIERARCHY),

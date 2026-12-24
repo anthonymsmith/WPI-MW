@@ -93,6 +93,6 @@ class ClientConfig:
     hierarchy: Sequence = field(default_factory=tuple)
 
     # ─── Site hooks ───────────────────────────────────────────── (Phase 1)
-    # SiteHooks protocol instance for client-specific pre-processing
+    # ClientHooks protocol instance for client-specific pre-processing
     # (venue normalize, patron flags, etc.).
     hooks: Any = None

@@ -3,7 +3,7 @@ Nolichucky Arts Core — reusable analytics library for performing arts clients.
 
 Phase 1 of the extraction plan: generic, client-agnostic modules live
 here. Each client (currently just MW; more coming) wires their own
-ClientConfig, SiteHooks, HierarchyBucket list, taxonomy, and data files
+ClientConfig, ClientHooks, HierarchyBucket list, taxonomy, and data files
 on top, and runs stage-1 + forecast pipelines that read exclusively
 from the config.
 
