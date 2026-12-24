@@ -22,7 +22,7 @@ LGRAY  = "#E8EDF2"
 
 def collect():
     # Three-table catalog replaces the retired EventManifest.xlsx
-    em = pd.read_csv("event_classification.csv")
+    em = pd.read_csv("events.csv")
     df = pd.read_csv("anon_DataMerge.csv")
     df.columns = df.columns.str.strip()
     em.columns = em.columns.str.strip()

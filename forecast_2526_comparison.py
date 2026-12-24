@@ -3,7 +3,7 @@ Music Worcester 25-26/26-27 forecast comparison — client script entry.
 
 Thin script layer around the arts_core.forecast.models library. This
 module is responsible for:
-  - load_data()       — reading MW's anon_DataMerge.csv + event_classification.csv
+  - load_data()       — reading MW's anon_DataMerge.csv + events.csv
   - main()            — orchestrating the full run and writing the output xlsx
   - print_metrics()   — stdout summary used by the script
 
@@ -55,12 +55,12 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 def load_data():
     os.chdir(WORKING_DIR)
     df = pd.read_csv("anon_DataMerge.csv")
-    # Load event metadata from the three-table catalog (event_classification +
+    # Load event metadata from the three-table catalog (events +
     # venues) instead of the retired EventManifest.xlsx. Classification rows
     # drive EventLoB, EventRepeat, Pricing, FestivalRole, VenueConfig etc.;
     # venues.csv supplies the capacity fallback + VenueType when the
     # classification row doesn't set an explicit capacity.
-    em = pd.read_csv("event_classification.csv")
+    em = pd.read_csv("events.csv")
     _v = pd.read_csv("venues.csv")
     em.columns = em.columns.str.strip()
     _v.columns = _v.columns.str.strip()

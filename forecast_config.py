@@ -90,10 +90,10 @@ def load_data_eval():
     """
     _os.chdir(WORKING_DIR)
     history_df = pd.read_csv("anon_DataMerge.csv")
-    # Load event metadata from the three-table catalog (event_classification +
+    # Load event metadata from the three-table catalog (events +
     # venues) instead of the retired EventManifest.xlsx. See load_data in
     # forecast_2526_comparison.py for the same swap.
-    event_manifest = pd.read_csv("event_classification.csv")
+    event_manifest = pd.read_csv("events.csv")
     _v = pd.read_csv("venues.csv")
     event_manifest.columns = event_manifest.columns.str.strip()
     _v.columns = _v.columns.str.strip()

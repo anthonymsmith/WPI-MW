@@ -76,9 +76,9 @@ Populate `data/`:
 - `venues.csv` — one row per venue. Can be hand-written or lifted from a
   sibling client that books the same venues (Nolichucky-shared venue
   reference).
-- `event_classification.csv` — can start empty with just the headers. The
+- `events.csv` — can start empty with just the headers. The
   pipeline's auto-placeholder mechanism will add rows on the first run.
-- `instance_overrides.csv` — usually starts empty.
+- `overrides.csv` — usually starts empty.
 - `regions_computed.csv` — copy from a sibling client in the same metro,
   or re-generate from a client-specific `generate_regions` script.
 
@@ -93,7 +93,7 @@ python <client>_run.py
 
 Expect warnings on first run:
 
-- A dozen or more auto-added events in `event_classification.csv` with
+- A dozen or more auto-added events in `events.csv` with
   `include_in_analytics=True`, `needs_capacity_review=True`, `notes="Auto-added
   placeholder — please classify"`. Review and fill in the classification.
 - Schema validation warnings for sidecar columns that aren't in the canonical
@@ -119,8 +119,8 @@ repo and adjust the `FORECAST_SEASON` and `WEIGHTS` imports in
 | `template_run.py` | Thin stage-1 runner — argparse + logger + `run_stage1` call |
 | `forecast_config.py` | Season weights, forecast target season, eval windows |
 | `data/venues.csv` | Empty with headers |
-| `data/event_classification.csv` | Empty with headers |
-| `data/instance_overrides.csv` | Empty with headers |
+| `data/events.csv` | Empty with headers |
+| `data/overrides.csv` | Empty with headers |
 
 ## Going further
 

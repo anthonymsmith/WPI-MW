@@ -1,7 +1,7 @@
 """
 Event catalog loader — assembles a per-(EventId, InstanceId) event frame
-from the three-table structure (venues.csv, event_classification.csv,
-instance_overrides.csv) plus the canonical sales frame.
+from the three-table structure (venues.csv, events.csv,
+overrides.csv) plus the canonical sales frame.
 
 Replaces MW_functions.load_event_manifest. Downstream consumers of the
 returned frame see the same column set (EventName, EventId, EventInstance,
@@ -11,21 +11,21 @@ VenueType, VenueConfig, FestivalRole, Pricing, PriceTier) so
 combine_sales_and_events and downstream code work unchanged.
 
 Capacity resolution chain (first non-null wins):
-  1. instance_overrides.EventCapacity (per InstanceId)
-  2. event_classification.EventCapacity (per EventId)
+  1. overrides.EventCapacity (per InstanceId)
+  2. events.EventCapacity (per EventId)
   3. venues.default_capacity (by EventVenue lookup)
   4. NaN
 
-Rows with include_in_analytics=False in event_classification are
+Rows with include_in_analytics=False in events are
 filtered out before return — subscription placeholders, canceled events,
 test entries, admin stubs, etc. Instance-level include_in_analytics in
-instance_overrides.csv additionally drops individual InstanceIds for
+overrides.csv additionally drops individual InstanceIds for
 non-performance rows inside otherwise-real events (rehearsals, previews,
 receptions, "do not use" test instances). load_event_catalog returns
 (event_df, excluded_instance_ids) so the caller can drop matching sales
 rows before downstream merges.
 
-Future events — EventIds present in event_classification but with no
+Future events — EventIds present in events but with no
 matching sales data — are emitted with a synthesized InstanceId = f"{EventId}::planned"
 so the forecast pipeline can project them. These never join to sales
 rows (no matching InstanceId), so they're invisible in DataMerge.
@@ -57,10 +57,10 @@ def _auto_tag_new_event(name):
     return True, 'Auto-added placeholder — please classify (EventType, EventClass, EventGenre, EventRepeat, capacity)'
 
 
-def _append_missing_events_to_classification(sales_df, classes, logger):
+def _append_missing_events_to_classification(sales_df, events_df, logger):
     """Detect EventIds present in sales but missing from classification; append
-    placeholder rows (auto-classified where possible) to event_classification.csv
-    and the in-memory classes DataFrame.
+    placeholder rows (auto-classified where possible) to events.csv and the
+    in-memory events DataFrame.
 
     Called at the top of load_event_catalog so a fresh sales pull doesn't
     silently drop new events. Rows flagged needs_capacity_review=True and
@@ -68,10 +68,10 @@ def _append_missing_events_to_classification(sales_df, classes, logger):
     excluded rows (subscriptions, tests, templates) can usually stay as-is.
     """
     sales_eids = set(sales_df['EventId_sales'].dropna().unique())
-    known_eids = set(classes['EventId'].dropna().unique())
+    known_eids = set(events_df['EventId'].dropna().unique())
     missing_eids = sales_eids - known_eids
     if not missing_eids:
-        return classes
+        return events_df
 
     sales_meta = sales_df[sales_df['EventId_sales'].isin(missing_eids)].copy()
     def _mode_or_first(s):
@@ -100,13 +100,13 @@ def _append_missing_events_to_classification(sales_df, classes, logger):
             placeholders[col] = None
 
     # Match existing column order
-    placeholders = placeholders.reindex(columns=classes.columns)
-    augmented = pd.concat([classes, placeholders], ignore_index=True)
-    augmented.to_csv(_CLASS, index=False)
+    placeholders = placeholders.reindex(columns=events_df.columns)
+    augmented = pd.concat([events_df, placeholders], ignore_index=True)
+    augmented.to_csv(_EVENTS_PATH, index=False)
 
     n_active = int(placeholders['include_in_analytics'].sum())
     logger.warning(
-        'Added %s new event placeholder(s) to event_classification.csv (%s active, %s auto-excluded). '
+        'Added %s new event placeholder(s) to events.csv (%s active, %s auto-excluded). '
         'Review rows with needs_capacity_review=True.',
         len(placeholders), n_active, len(placeholders) - n_active,
     )
@@ -122,9 +122,9 @@ def _append_missing_events_to_classification(sales_df, classes, logger):
 # Phase 1 TODO: these three CSV paths should move to ClientConfig so the
 # library doesn't hardcode paths relative to its own install location.
 _HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
-_VENUES    = os.path.join(_HERE, 'venues.csv')
-_CLASS     = os.path.join(_HERE, 'event_classification.csv')
-_OVERRIDES = os.path.join(_HERE, 'instance_overrides.csv')
+_VENUES_PATH    = os.path.join(_HERE, 'venues.csv')
+_EVENTS_PATH    = os.path.join(_HERE, 'events.csv')
+_OVERRIDES_PATH = os.path.join(_HERE, 'overrides.csv')
 
 # Per-event classification columns (one value per EventId, classification wins over sales)
 _EVENT_IDENTITY_COLS = ['EventName', 'EventVenue', 'EventType', 'EventStatus']
@@ -177,15 +177,15 @@ def load_event_catalog(sales_df, logger):
     canonical tables + sales. Returns a DataFrame with one row per
     (EventId, InstanceId) that's either:
       (a) present in sales (historical/current events), or
-      (b) in event_classification but with no sales (future events, synth InstanceId).
+      (b) in events but with no sales (future events, synth InstanceId).
     """
-    venues  = pd.read_csv(_VENUES)
-    classes = pd.read_csv(_CLASS)
+    venues    = pd.read_csv(_VENUES_PATH)
+    events_df = pd.read_csv(_EVENTS_PATH)
     # Auto-append placeholder rows for any EventIds present in sales but
-    # missing from classification. Writes to event_classification.csv so the
-    # user sees them next time they open the file.
-    classes = _append_missing_events_to_classification(sales_df, classes, logger)
-    overrides = pd.read_csv(_OVERRIDES) if os.path.exists(_OVERRIDES) else pd.DataFrame()
+    # missing from classification. Writes to events.csv so the user sees
+    # them next time they open the file.
+    events_df = _append_missing_events_to_classification(sales_df, events_df, logger)
+    overrides = pd.read_csv(_OVERRIDES_PATH) if os.path.exists(_OVERRIDES_PATH) else pd.DataFrame()
 
     # Data as-of cutoff: latest OrderModifiedDate in the sales feed.
     # Used to classify events as Complete/Future — tied to the data's own
@@ -201,11 +201,11 @@ def load_event_catalog(sales_df, logger):
 
     logger.info(
         'Event catalog: %s venues, %s classifications (%s active), %s instance overrides',
-        len(venues), len(classes), int(classes['include_in_analytics'].sum()), len(overrides),
+        len(venues), len(events_df), int(events_df['include_in_analytics'].sum()), len(overrides),
     )
 
     # Keep only active classification rows
-    active = classes[classes['include_in_analytics'].astype(bool)].copy()
+    active = events_df[events_df['include_in_analytics'].astype(bool)].copy()
 
     # --- Part A: per-(EventId, InstanceId) rows for events present in sales ---
     # Per-InstanceId identity (EventInstance + EventDate) comes from sales; everything

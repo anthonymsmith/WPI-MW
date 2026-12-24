@@ -69,7 +69,7 @@ def mini_venues_df():
 
 @pytest.fixture
 def mini_classification_df():
-    """Synthetic event_classification.csv shape.
+    """Synthetic events.csv shape.
 
     E1 is active, E2 is active with explicit capacity, E3 is auto-added
     placeholder. Covers the three main classification states.
@@ -99,7 +99,7 @@ def mini_classification_df():
 
 @pytest.fixture
 def mini_overrides_df():
-    """Synthetic instance_overrides.csv — one row excluding a test instance."""
+    """Synthetic overrides.csv — one row excluding a test instance."""
     return pd.DataFrame({
         'EventName': ['Test Preview'],
         'EventInstance': ['Rehearsal'],

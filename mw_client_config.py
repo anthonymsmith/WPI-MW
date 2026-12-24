@@ -37,8 +37,8 @@ from arts_core.priors.mw import (
 # Certain older-era InstanceIds share an EventId with a Live performance but
 # are actually different events (virtual streaming). Remapping them to a
 # synthetic EventId lets them be classified separately in
-# event_classification.csv. The synthetic EventId must have a matching row
-# in event_classification.csv. See [[project-wpi-instance-overrides]].
+# events.csv. The synthetic EventId must have a matching row
+# in events.csv. See [[project-wpi-instance-overrides]].
 MW_INSTANCE_EVENT_REMAP = {
     # WC Handel Messiah '21 virtual instances — share EventId a0S3o00001JujEy
     # with the Live 12/4/2021 performance in SF. Remapped to synthetic EventId

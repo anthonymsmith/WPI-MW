@@ -1,6 +1,6 @@
 """
 One-time migration: split EventManifest.xlsx into the three-table layout
-(venues.csv, event_classification.csv, instance_overrides.csv).
+(venues.csv, events.csv, overrides.csv).
 
 Phase A of the manifest redesign: preserves current classification
 VALUES byte-for-byte so the pipeline run with the new tables produces
@@ -10,8 +10,8 @@ exclusion) is a separate step with its own A/B.
 Usage: .venv1/bin/python migrate_manifest.py
 Output:
   venues.csv                — venue → default_capacity + venue_type
-  event_classification.csv  — one row per EventId; curated columns
-  instance_overrides.csv    — InstanceId-level deltas vs EventId row
+  events.csv  — one row per EventId; curated columns
+  overrides.csv    — InstanceId-level deltas vs EventId row
   migration_audit.csv       — round-trip check: reconstructed manifest
                               vs original, row-by-row diffs
 """
@@ -25,8 +25,8 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 MANIFEST = 'EventManifest.xlsx'
 VENUES_OUT = 'venues.csv'
-CLASS_OUT = 'event_classification.csv'
-INSTANCE_OVERRIDES_OUT = 'instance_overrides.csv'
+CLASS_OUT = 'events.csv'
+INSTANCE_OVERRIDES_OUT = 'overrides.csv'
 AUDIT_OUT = 'migration_audit.csv'
 
 # Subscription / placeholder detection (same regex as the new pipeline would use).
@@ -43,7 +43,7 @@ TEST_DNU_PAT = re.compile(r'\b(?:test|do\s*not\s*use)\b', re.I)
 SYSTEM_PAT = re.compile(r'\btemplate\b', re.I)
 
 # Per-EventId manual exclusions that can't be pattern-detected. Extend as
-# needed; each entry is EventId → notes text written into event_classification.
+# needed; each entry is EventId → notes text written into events.
 MANUAL_EXCLUSIONS = {
     'a0S3o00001JVPsp': 'COVID PYOS - distancing-constrained capacity, demand uncapped (Trey McLaughlin)',
     # Admin / non-concert entries that can't be pattern-detected
@@ -188,7 +188,7 @@ def build_eventid_classification(em, venues_df):
     return out[col_order].sort_values('EventDate', ascending=False, na_position='last').reset_index(drop=True)
 
 
-def build_instance_overrides(em, class_df):
+def build_overrides(em, class_df):
     """For InstanceIds whose attributes differ from their EventId row.
 
     Carries EventName + EventInstance + EventDate alongside the overrides
@@ -305,7 +305,7 @@ def main():
 
     class_df = build_eventid_classification(em, venues_df)
     excluded = (~class_df['include_in_analytics']).sum()
-    print(f"event_classification.csv: {len(class_df)} rows "
+    print(f"events.csv: {len(class_df)} rows "
           f"({excluded} with include_in_analytics=False, "
           f"{len(class_df) - excluded} active for analytics)")
     if excluded:
@@ -318,7 +318,7 @@ def main():
     if len(needs_cap):
         print(f"\n  ⚠ {len(needs_cap)} active events have needs_capacity_review=True")
         print(f"    (no explicit override, no venue default, no venue set).")
-        print(f"    Review and fill either EventVenue or EventCapacity in event_classification.csv:")
+        print(f"    Review and fill either EventVenue or EventCapacity in events.csv:")
         print(needs_cap[['EventName', 'EventDate', 'EventVenue', 'EventStatus']].head(20).to_string(index=False))
     # Per-column fill rate
     curated = [c for c in EVENTID_LEVEL if c in class_df.columns]
@@ -328,8 +328,8 @@ def main():
         print(f"    {c:20s}  {n}/{len(class_df)}  ({100*n/len(class_df):.0f}%)")
     print()
 
-    instance_df = build_instance_overrides(em, class_df)
-    print(f"instance_overrides.csv: {len(instance_df)} rows "
+    instance_df = build_overrides(em, class_df)
+    print(f"overrides.csv: {len(instance_df)} rows "
           f"(InstanceIds whose attributes differ from their EventId default)")
     if len(instance_df):
         print(f"  by column:")
